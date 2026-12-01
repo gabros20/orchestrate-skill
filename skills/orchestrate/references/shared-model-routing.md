@@ -134,7 +134,7 @@ end, never renumber.
     spread, workers ≥69–90% of tokens — bounded observation, not a causal law).
 12. **Host caveat** (non-Claude-Code hosts): per-dispatch pinning is native on Codex (agents
     TOML), Cursor (`model:` frontmatter), and opencode (agent files) — but Antigravity subagents
-    inherit the parent model, Hermes accepts a per-task model then silently ignores it, and there is
+    inherit the parent model unless an agent file sets `model: flash|pro`, Hermes accepts a per-task model then silently ignores it, and there is
     no documented per-dispatch pin on Kimi. On those hosts, tier separation routes
     through xcli engines (one process per tier, `strategy-xcli.md`) or collapses to one model +
     effort knobs — record which in run.md (`shared-hosts.md`). Pi as host has no subagents at all —

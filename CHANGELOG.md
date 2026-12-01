@@ -11,6 +11,77 @@ The release procedure synchronizes `.codex-plugin/plugin.json`, `skills/orchestr
 board's `VERSION` and `MIGRATIONS` line, this changelog, git tag `v<version>`, and the matching GitHub
 Release (`scripts/bump`, then `scripts/release`). Runtime `SKILL.md` contains no version metadata.
 
+## [1.38.0] — 2026-12-01
+
+### Fixed
+
+- **Antigravity lanes launch again** (`scripts/board` `ENGINES`/`LAUNCH_CMD`/`RESUME_CMD["agy"]`,
+  `engine-agy.md`; probed on agy 1.5.21). Every `board launch --engine agy` failed before the model
+  ran, for two reasons:
+  - **`--cwd` does not exist.** The wrapper already `cd`s into the repo, so the flag is gone.
+  - **`-p` takes the prompt as its value.** `agy -p --model …` sent `--model` as the prompt and exited 2.
+    The resume line had the same bug.
+
+  The lane now feeds the brief on stdin and pins `--mode accept-edits`: edits are auto-approved, but
+  shell commands are still soft-denied with exit 0. A lane that must run tests needs
+  `--extra --mode auto` or `--settings` allow rules (`engine-agy.md`). It also sets
+  `--print-timeout 60m`, because the default is no limit, not 5m.
+
+### Added
+
+- **agy receipts and sessions.**
+  - The `agy-log` receipt reads the stream-json `result` event (`usage`, `num_turns`) and
+    `init.model`. The session comes from `conversation_id`.
+  - `AGY_EFFORT` refuses effort levels outside low…max.
+  - Launch refuses an effort-suffixed slug such as `gemini-4-neon-xhigh`, which agy rejects next to
+    `--effort`. Pass the base id plus `--effort`.
+- **Gemini 4 in the model catalog** (`shared-model-catalog.md`, refresh
+  `docs/research/model-selection/refresh-2026-12-01/`: 8 lanes plus an Opus fact-check, which raised 18
+  wording findings; 16 were applied, 1 needed no change and 1 was accepted as convention):
+  - **New rows:** Neon and Hydrogen.
+  - **Long-horizon worker, frontier:** adds `agy · gemini-4-neon · xhigh` as a co-pick where the plan
+    has it. It is #1 on AA's Coding Agent Index v2.1 at 58.6 for $6.86/task, against Opus 5.5 max 58.2
+    at $12.61.
+  - **Peer:** adds `agy · gemini-4-hydrogen · high`, available on every plan.
+  - **Not placed:** Carbon and Argon, which Neon beats on score; their price also doubled to $4/$20 on 12-01.
+    Both are now matrix rows, with a Gemini 4 tier map: Neon ≈ Fable 5.2 / Opus 5.5, Carbon ≈ Sonnet 5.5 max on agent
+    work, Hydrogen below Sonnet max, Argon the efficient tier under Carbon. Also not placed:
+    3.x Flash and 3.1 Pro.
+  - **Effort knees:** Neon and Hydrogen at high, Carbon at medium.
+  - **Gemini 3.8 Flash** is marked previous-generation, with its 2027-01-01 price rise.
+  - **Index re-base:** AA moved to II v5.0.2 / CAI v2.1. New cells are tagged and never compared with
+    the older v4.3.2 cells.
+  - Board `CATALOG` defaults are unchanged.
+- **Saved Antigravity docs:** 73 pages under `refresh-2026-12-01/antigravity-docs/`, plus an adapter
+  diff and 22 feature proposals (`10-antigravity-cli.md`).
+
+### Changed
+
+- **Cursor is now Grok Build** (announced 2026-11-30 per press; `docs.grok.com/build/whats-new`).
+  - The Cursor app is now the Grok Build Agents Window.
+  - The new `grok` 2.x CLI keeps the Grok TUI and runs Cursor's agent harness underneath.
+    It installs from `x.ai/cli/unified/install.sh`, or with `grok update --channel unified`.
+  - `engine-grok.md` covers the 2.x CLI. Its launch flags are unchanged on 2.0.6, and Grok lanes now pass
+    `--no-auto-update` (both 1.0.97 and 2.0.6 accept it).
+  - 2.x also serves third-party models (the docs name Anthropic and Google), so a Grok lane counts as a
+    Grok vote only with a Grok `-m` (`shared-engines.md` and the catalog).
+  - `engine-cursor.md` is marked legacy. `engine=cursor` stays for the old CLI, which still installs on
+    its own channel.
+  - A live 2.0.6 probe confirmed that the board launch line and the `grok usage` receipt work unchanged.
+    Grok 4.7 has no effort levels on 2.x (`--reasoning-effort` is ignored with a warning), and usage names
+    it `grok-4.7`, not `grok-4.7-build`.
+- **Antigravity notes:**
+  - `shared-engines.md`: Antigravity is now live-verified in print mode (the launch path by dry-run), with a real receipt.
+  - `shared-hosts.md`: plan-gated roster and the soft-deny trap.
+  - `shared-model-routing.md`: agy subagents can set `model: flash|pro`.
+  - A Claude model served through agy no longer counts as a Gemini vote.
+  - `capabilities` also inventories `~/.gemini/skills`.
+
+### Known
+
+- **Non-Google catalog rows are stale.** They are dated 2026-10-13, and Fable 5.2, GPT-6.2 Astra / Sol
+  and GPT-6.1 Terra have shipped since. A sweep is due.
+
 ## [1.37.0] — 2026-11-01
 
 ### Fixed

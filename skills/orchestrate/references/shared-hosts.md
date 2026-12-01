@@ -56,7 +56,7 @@ ambiguous, ask the user — a wrong host assumption mis-binds every dispatch aft
 
 ## Capability matrix
 
-| Primitive | Claude Code | Codex | Cursor | Antigravity | opencode | Grok Build | Hermes | Kimi Code CLI | Pi |
+| Primitive | Claude Code | Codex | Cursor (legacy) | Antigravity | opencode | Grok Build | Hermes | Kimi Code CLI | Pi |
 |---|---|---|---|---|---|---|---|---|---|
 | DISPATCH (spawn subagent) | ✅ Agent tool, depth 5 | ✅ agents TOML (`model`, `model_reasoning_effort`, `sandbox_mode`, `developer_instructions`), `multi_agent` stable; `ultra` effort = automatic delegation | ✅ agent files, depth 1 | ✅ `invoke_subagent`, depth 10 | ⚠️ synchronous only | ✅ up to 8, auto-worktree | ⚠️ `delegate_task`, 3, flat | ✅ `Agent` tool, built-ins coder/explore/plan, nesting ≥1; custom defs undocumented | ❌ none built in |
 | …with per-dispatch model pin | ✅ | ✅ `model` + effort in TOML | ✅ `model:` frontmatter | ❌ inherits parent | ✅ agent file `model:` | ❌ unconfirmed | ❌ accepted, silently ignored | ❌ undocumented | ✅ per xcli process |
@@ -67,7 +67,7 @@ ambiguous, ask the user — a wrong host assumption mis-binds every dispatch aft
 | BACKGROUND shell tasks | ✅ | ❌ nohup+poll | ✅ | ✅ `/tasks` | ⚠️ | ✅ | ⚠️ | ✅ native (Ctrl+B, `/tasks`, auto-returning subagents) | ❌ nohup+poll |
 | LOOP (native re-feed) | ✅ Stop hook | ❌ | ❌ | ✅ Stop `decision:"continue"` + `/schedule` | ❌ | ✅ `/goal`, `/loop` | ❌ | ✅ `/goal` + blockable Stop hook + Cron tools | ❌ external driver (`--mode rpc` possible) |
 | Workflow-script engine | ✅ Workflow tool | ❌ | ❌ | ❌ (teamwork = paid preview) | ❌ (external SDK) | ❌ | ❌ | ❌ | ❌ |
-| Headless worker mode | ✅ `claude -p` | ✅ `codex exec` | ✅ `cursor-agent -p` | ✅ `agy -p` (flags thin) | ✅ `opencode run` | ✅ `grok -p` | ✅ `hermes -z` | ✅ `kimi -p` | ✅ `pi -p` / `--mode json` |
+| Headless worker mode | ✅ `claude -p` | ✅ `codex exec` | ✅ `cursor-agent -p` | ✅ `agy` (brief on stdin) | ✅ `opencode run` | ✅ `grok -p` | ✅ `hermes -z` | ✅ `kimi -p` | ✅ `pi -p` / `--mode json` |
 
 ## The degradation ladder (apply in order, state the step you landed on)
 
@@ -146,12 +146,14 @@ Grok subagents auto-worktree · Antigravity per-subagent worktree option.
   run in the cwd — resume by id (`engine-codex.md`). No background shells — `nohup … &` + poll
   the output file. Tool names differ from Claude's entirely (shell/apply_patch/…): never tell a
   Codex worker to "use the Edit tool".
+- **Cursor → Grok Build (announced 2026-11-30)**: the Cursor app is now the Grok Build Agents Window, and the `grok` 2.x CLI
+  runs Cursor's harness (`engine-grok.md`). The legacy Cursor CLI notes follow.
 - **Cursor**: headless ask-user is broken (above); custom slash commands don't work in the CLI —
   invoke the skill, not a command file.
-- **Antigravity**: `agy -p` now has a documented headless surface (`--output-format`, `--effort`,
-  `--json-schema`, `--conversation`, `--print-timeout`) and CI auth via `GEMINI_API_KEY`
-  (`engine-agy.md`) — still probe `agy --help` before scripting. IDE and CLI use different global
-  skill dirs (`~/.gemini/config/skills` vs `~/.gemini/antigravity-cli/skills`).
+- **Antigravity**: `agy` headless is live-verified (`engine-agy.md`): `-p` takes the prompt as its
+  value, there is no `--cwd`, the model roster is plan-gated (`agy models`), and an unpinned `--mode`
+  soft-denies shell with exit 0. `/swarm` and `/teamwork` add a shared board, but are interactive only.
+  The App reads `~/.gemini/config/skills`; the CLI also reads `~/.gemini/antigravity-cli/skills` and `~/.gemini/skills`.
 - **Gemini-lineage consent**: skill activation may show the user a confirmation prompt
   (Gemini CLI always; Antigravity may) — first activation isn't silent.
 - **opencode**: delegation blocks the session — treat it as staged-only in-session; skills are

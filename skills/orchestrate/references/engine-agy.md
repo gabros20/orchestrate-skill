@@ -1,6 +1,6 @@
-# Antigravity CLI (`agy -p`) — engine block
+# Antigravity CLI (`agy`) — engine block
 
-Purpose: Provide the documented headless surface and CI auth for Antigravity (Gemini lineage) lanes.
+Purpose: Provide the headless surface and CI auth for Antigravity (Gemini lineage) lanes.
 
 Read when:
 - A dispatch shells out to `agy`, or a cross-lineage panel needs the Gemini vote.
@@ -9,25 +9,45 @@ Skip when:
 - No Antigravity lane is planned.
 
 Inputs:
-- The brief, cwd, model, effort, output format, and a conversation id for resume.
+- The brief, cwd, base model id, effort, output format, and a conversation id for resume.
 
 Produces:
-- A stream-json lane with per-call effort and a resumable conversation.
+- A stream-json lane with a pinned mode, a usage receipt and a resumable conversation.
 
-Docs-verified 2026-09-16 (antigravity.google/docs/cli/headless; not installed here) — probe
-`agy --help` before scripting; model slugs and whether `--sandbox` is OS-level are unverified.
+Live-verified 2026-12-01 on agy 1.5.21 (three one-line prompts) and docs (antigravity.google/docs/cli/headless,
+/cli/reference, /models).
 
 ```bash
-agy -p --cwd /path/to/repo --model <slug> --effort high --output-format stream-json \
-  --print-timeout 10m "$(cat spec.md)" > events.jsonl
-agy -p --conversation <id> "<nudge>"           # resume by conversation id (-c/--continue = last)
+cd /path/to/repo && agy --model gemini-4-neon --effort high --mode accept-edits --print-timeout 60m \
+  --output-format stream-json < spec.md > events.jsonl          # there is NO --cwd: the process cwd is the repo
+agy --conversation <id> --output-format stream-json -p "<nudge>"  # -r/--resume alias; -c = last
 ```
-- `--output-format text|json|stream-json`, `--input-format`, `--json-schema`, `--effort
-  low|medium|high`, `--agent`, `--sandbox`, `--print-timeout` (default 5m — the lane cap),
-  `--dangerously-skip-permissions` (leave off). CI auth: `modelProvider: "gemini"` +
-  `GEMINI_API_KEY` runs without interactive sign-in (≥1.1.13, 2026-08-14).
-- Interactive `agy` is orchestration-strong (async subagents to depth 10, any-to-any
-  `send_message`, per-subagent worktrees) but subagents inherit the parent model — for tier
-  separation pin the model per PROCESS. IDE and CLI use different global skill dirs
-  (`~/.gemini/config/skills` vs `~/.gemini/antigravity-cli/skills`); first skill activation may
-  show a consent prompt.
+- **`-p` takes the prompt as its value**: `agy -p --model x "…"` runs `--model` as the prompt and exits 2.
+  Put `-p "<prompt>"` last, or feed the brief on stdin with no `-p` (what `board launch` does).
+- **Model = base id + `--effort`** (`gemini-4-neon` + `xhigh`). `agy models` prints effort-suffixed slugs
+  (`gemini-4-neon-xhigh`); a slug alone also works, but a slug plus a different `--effort` is refused as a
+  conflict. Levels per model: Neon/Hydrogen low–xhigh, Carbon low–high, Argon/3.x Flash medium–high. The
+  roster is plan-gated — probe `agy models` (Free/Plus: Hydrogen only; Neon/Carbon/Orchestrator: paid Pro/Ultra/Enterprise;
+  Argon/3.x Flash/3.1 Pro: Enterprise). Unknown `--model` or `--conversation` exits non-zero, no fallback.
+- `gemini-pro-orchestrator[-neon]` (planner + executor in one turn) takes no effort (`/effort` refuses it; whether
+  headless `--effort` is ignored or refused is unprobed — the board always passes one); Opus/Sonnet 5.5 are
+  also served through agy — a Claude model here is NOT a Gemini vote.
+- **Pin `--mode accept-edits|auto|plan`.** Unpinned headless runs use `auto` where available (not on business
+  accounts), else `default`. In `default` AND in `accept-edits` (the board's pin) shell commands are
+  soft-denied: the run "succeeds" with exit 0 and names the tool on stderr — check the log for tool steps
+  before trusting a build lane. Lanes that must run tests: `--extra --mode auto` (personal accounts; last
+  `--mode` wins is unverified) or `--settings '{"permissions":{"allow":["command(regex:npm (test|run lint))"]}}'`
+  (per run, never saved). Never
+  `--dangerously-skip-permissions`; `--sandbox` = OS terminal sandbox, no effect where unavailable.
+- `--print-timeout` defaults to `0s` = no limit — always set one; expiry exits 3.
+- stream-json: `init` (conversation_id, model, cwd, tools, permission_mode) → `step_update` (step_type,
+  state, tool_info, subagent_info, usage) → `result` (status SUCCESS|ERROR|CANCELED|INTERRUPTED|INVALID|
+  WAITING|RUNNING, response, num_turns, usage: input/output/thinking/cache_read/total) — the board receipt
+  and session. `--json-schema` adds `structured_output`. `--input-format stream-json` = a warm multi-turn
+  lane (one `{"event":"user","message":{"content":"…"}}` per stdin line; close stdin to end; counters cumulative).
+- CI auth: `modelProvider: "gemini"` in `~/.gemini/antigravity-cli/settings.json` + `GEMINI_API_KEY` (the
+  key alone does nothing); billed at API price, Remote Control and `--remote-agent` are off.
+- Interactive `agy` is orchestration-strong (async subagents to depth 10, `send_message`, per-subagent
+  worktrees); custom agent files take `model: inherit|flash|pro` for tiering. Its `/swarm`, `/teamwork`,
+  `/boost` and `/run-workflow` are interactive and quota-heavy — never nest them under a lane. Skills: CLI
+  reads `<ws>/.agents/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`.

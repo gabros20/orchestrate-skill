@@ -26,7 +26,7 @@ CODEX_HOME = Path(os.environ.get("CODEX_HOME") or HOME / ".codex")
 GLOBAL_DIRS = [
     ("claude", HOME / ".claude/skills"), ("codex", CODEX_HOME / "skills"), ("agents", HOME / ".agents/skills"),
     ("cursor", HOME / ".cursor/skills"), ("antigravity", HOME / ".gemini/config/skills"),
-    ("agy-cli", HOME / ".gemini/antigravity-cli/skills"), ("opencode", HOME / ".config/opencode/skills"),
+    ("agy-cli", HOME / ".gemini/antigravity-cli/skills"), ("gemini", HOME / ".gemini/skills"), ("opencode", HOME / ".config/opencode/skills"),
     ("grok", HOME / ".grok/skills"), ("hermes", HOME / ".hermes/skills"), ("kimi", HOME / ".kimi-code/skills"),
     ("pi", HOME / ".pi/agent/skills"), ("jcode", HOME / ".jcode/skills"),
 ]

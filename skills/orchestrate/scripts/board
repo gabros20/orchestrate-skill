@@ -75,12 +75,13 @@ import time
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.37.0"   # the release; == skills/orchestrate/VERSION == plugin.json == CHANGELOG top == MIGRATIONS top (check-sync)
+VERSION = "1.38.0"   # the release; == skills/orchestrate/VERSION == plugin.json == CHANGELOG top == MIGRATIONS top (check-sync)
 SCHEMA = 2           # the journal's shape; bumps ONLY for a breaking change, with an in-place upgrader (migrate_v1 is one)
 # What a run started on an older release must know. Newest first, one line per release: "none" = additive, nothing to
 # do · "action" = do it, then `board version --ack V --msg ".."` (a check finding, so finish refuses, until acked).
 # Automatic journal rewrites never live here — they run on open (journal_path), like the v1→v2 upgrade.
 MIGRATIONS = (
+    ("1.38.0", "none", "agy lanes: brief on stdin, no --cwd, --mode accept-edits, --print-timeout 60m, base model id + --effort (a suffixed slug is refused), agy-log receipt; grok lanes add --no-auto-update (Grok Build 2.x = Grok TUI + Cursor harness; cursor engine is legacy); catalog refresh 2026-12-01 adds Gemini 4 Neon (long-horizon frontier co-pick) and Hydrogen (peer) — CATALOG defaults unchanged"),
     ("1.37.0", "none", "dispatch / review --agent / launch write the agent's card (.orchestrate/prompts/<agent>.md) and print the line that starts its prompt; return and gate read the card's report/findings paths; dispatch infers the role from the agent name; next names the exact review and gate commands — additive, a run in progress just gains cards"),
     ("1.36.0", "none", "board done refuses a task whose required review gate never passed (unset review = dual); a passing gate needs a reviewer on record or --msg (unreviewed); review --agent controller is refused — evaluated at command time, old journals are untouched; resuming a run is a skill trigger"),
     ("1.35.0", "none", "board next points a finished run at board retro until it has run; maintainer-side bench/ (tasks with hidden tests, replays, compare, field) and the orchestrate-evolve skill — nothing changes for a run in progress"),
@@ -106,9 +107,10 @@ DIMS = ("strategy", "review", "engine", "host", "models", "effort", "isolation",
         "workers", "budget", "confirm", "alias", "goal", "lanes", "posture", "kind", "prep", "tools")
 KINDS = ("build", "research", "fix", "review", "content", "ops", "other")   # task kind, resolved by triage (references/triage.md)
 POSTURES = ("frontier", "balanced", "economy")
-# Default model per role, posture and host — references/shared-model-catalog.md (as of 2026-10-13).
+# Default model per role, posture and host — references/shared-model-catalog.md (as of 2026-12-01 for Google rows;
+# the non-Google defaults below were last re-checked 2026-10-13).
 # (cross-harness, Claude-only): the Claude-only pick when the run's engine is claude (native subagents take aliases).
-CATALOG_AS_OF = "2026-10-13"
+CATALOG_AS_OF = "2026-12-01"
 CATALOG = {
     "orchestrator": {"frontier": ("claude opus-5-5 @xhigh", "opus @xhigh"), "balanced": ("claude opus-5-5 @high", "opus @high"),
                      "economy": ("codex gpt-6.1-sol @high", "opus @medium")},
@@ -175,18 +177,20 @@ RESUME_CMD = {
     "kimi": "kimi -S {id} -p \"<nudge>\"",
     "pi": "pi --session {id} -p \"<nudge>\"",
     "cursor": "cursor-agent -p --resume {id} \"<nudge>\"",
-    "agy": "agy -p --conversation {id} \"<nudge>\"",
+    "agy": "agy --conversation {id} --output-format stream-json -p \"<nudge>\"",   # -p TAKES the prompt: nothing between
 }
 # Executable lane templates for `board launch`. argv is a LIST (no quoting bugs): {repo} {model} {effort}
 # {session} {spec} {out} {usage} are filled in; "{spec_text}" becomes "$(cat spec)" in the wrapper. `prompt`:
 # how the brief reaches the engine (stdin | flag | text). `session`: "pin" (board mints the id) or "stream"
 # (read from the log after exit). `receipt`: how usage is captured after exit. Approval and sandbox flags
 # are deliberately absent — pass them with --extra, knowingly (grok --always-approve, codex --approve-for-me…).
-GROK_EFFORT = ("low", "medium", "high", "xhigh")   # grok CLI 1.0.40: any other value is an error before the model runs
+GROK_EFFORT = ("low", "medium", "high", "xhigh")   # grok CLI 1.0.40: any other value is an error before the model runs (2.0.6: Grok 4.7 ignores effort with a warning; third-party models unverified)
 CODEX_EFFORT = ("low", "medium", "high", "xhigh", "max")
+AGY_EFFORT = ("low", "medium", "high", "xhigh", "max")   # agy 1.5.21; per model a subset (Carbon stops at high) — agy refuses the rest
 CLAUDE_EFFORT = ("low", "medium", "high", "xhigh", "max")   # Claude Code 2.1.284; "ultracode" = xhigh + its own workflow fan-out   # codex 0.155 catalog; "ultra" = automatic delegation — never on a lane
 ENGINES = {
-    "grok": {"argv": ["grok", "--cwd", "{repo}", "-m", "{model}", "--reasoning-effort", "{effort}", "-s", "{session}",
+    # grok 2.x (Grok Build CLI, Cursor harness) keeps these flags; --no-auto-update: no self-update mid-lane (1.0.97 + 2.0.6 accept it)
+    "grok": {"argv": ["grok", "--no-auto-update", "--cwd", "{repo}", "-m", "{model}", "--reasoning-effort", "{effort}", "-s", "{session}",
                       "--prompt-file", "{spec}", "--output-format", "json"], "prompt": "flag", "session": "pin",
              "receipt": "grok-usage", "resume": "grok -r {id} --prompt-file nudge.md"},
     "codex": {"argv": ["codex", "exec", "--cd", "{repo}", "-m", "{model}", "-c", "model_reasoning_effort={effort}",
@@ -205,20 +209,25 @@ ENGINES = {
                     "@{spec}", "Execute this brief."], "prompt": "flag", "session": "none", "receipt": "none"},
     "cursor": {"argv": ["cursor-agent", "-p", "--model", "{model}", "--output-format", "stream-json", "{spec_text}"],
                "prompt": "text", "session": "none", "receipt": "none"},
-    "agy": {"argv": ["agy", "-p", "--cwd", "{repo}", "--model", "{model}", "--effort", "{effort}", "--output-format",
-                     "stream-json", "{spec_text}"], "prompt": "text", "session": "none", "receipt": "none"},
+    # agy 1.5.21 (probed 2026-12-01): no --cwd (the wrapper cd's); -p takes the prompt as its value, so the brief goes on
+    # stdin; --model is the BASE id (gemini-4-neon) — an effort-suffixed slug plus --effort is refused as a conflict;
+    # --mode accept-edits pinned: edits auto-approved, shell still soft-denied with exit 0 (as in unpinned default mode) —
+    # a lane that must run commands takes --extra --mode auto or --settings allow rules (engine-agy.md);
+    # --print-timeout default 0s = no limit (expiry exits 3)
+    "agy": {"argv": ["agy", "--model", "{model}", "--effort", "{effort}", "--mode", "accept-edits", "--print-timeout", "60m",
+                     "--output-format", "stream-json"], "prompt": "stdin", "session": "stream", "receipt": "agy-log"},
 }
 # Per-engine launch previews for the flight plan (pre-configured from the record; slugs stay the engine file's job).
 LAUNCH_CMD = {
     "codex": "codex exec --cd <repo> -m {model} -c model_reasoning_effort={effort} --sandbox workspace-write --worktree --json -o out.md - < spec.md",
     "claude": "claude -p --model {model} --effort {effort} --max-budget-usd <cap> --output-format stream-json --verbose \"$(cat spec.md)\"",
-    "grok": "grok --cwd <repo> -m {model} --reasoning-effort {effort} -s $(uuidgen) --prompt-file spec.md --output-format json",
+    "grok": "grok --no-auto-update --cwd <repo> -m {model} --reasoning-effort {effort} -s $(uuidgen) --prompt-file spec.md --output-format json",
     "opencode": "opencode run -f spec.md --model {model} --variant {effort} --format json",
     "hermes": "hermes -z \"$(cat spec.md)\" --model {model} --usage-file usage.json --worktree --ignore-rules",
     "kimi": "kimi -p \"$(cat spec.md)\" -m {model} --output-format stream-json </dev/null",
     "pi": "pi -p -nc --no-session --model {model} --thinking {effort} --mode json @spec.md",
     "cursor": "cursor-agent -p --model {model} --output-format stream-json --worktree <name> \"$(cat spec.md)\"",
-    "agy": "agy -p --cwd <repo> --model {model} --effort {effort} --output-format stream-json \"$(cat spec.md)\"",
+    "agy": "cd <repo> && agy --model {model} --effort {effort} --mode accept-edits --print-timeout 60m --output-format stream-json < spec.md",
 }
 
 
@@ -4274,6 +4283,16 @@ def fetch_receipt(ws: Path, s: Stint) -> dict:
                 tok = sum(int(u.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
                 return {"tokens": tok, "calls": int(res[-1].get("num_turns") or 0), "cost": float(res[-1].get("total_cost_usd") or 0),
                         "session": str(res[-1].get("session_id") or ""), "source": "result event", "served": served_models(res)}
+        elif method == "agy-log" and log:
+            evs = _json_lines(log)
+            res = [e.get("result") or {} for e in evs if e.get("event") == "result"]
+            init = next((e.get("init") or {} for e in evs if e.get("event") == "init"), {})
+            session = str((res[-1].get("conversation_id") if res else "") or next((e.get("conversation_id") for e in evs if e.get("conversation_id")), "") or "")
+            u = (res[-1].get("usage") or {}) if res else {}
+            tok = int(u.get("total_tokens") or 0) or sum(int(u.get(k) or 0) for k in ("input_tokens", "output_tokens"))   # thinking ⊂ output
+            if tok or session:   # calls = user turns (num_turns, cumulative), not model steps
+                return {"tokens": tok, "calls": int(res[-1].get("num_turns") or 0) if res else 0, "session": session,
+                        "source": "result event", "served": str(init.get("model") or "")}
         elif method == "hermes-usage":
             up = ws / f"raw/lane-{s.task}-{s.agent}.usage.json"
             if up.exists():
@@ -4810,12 +4829,17 @@ def _main(argv: list[str]) -> int:
         tpl = ENGINES[args.engine]
         extra = shlex.split(args.extra or "")
         if args.engine == "grok" and args.effort and args.effort not in GROK_EFFORT:
-            sys.exit(f"board: grok --reasoning-effort takes {'|'.join(GROK_EFFORT)} — {args.effort!r} is refused by the CLI "
-                     "before the lane starts (engine-grok.md)")
+            sys.exit(f"board: grok --reasoning-effort takes {'|'.join(GROK_EFFORT)} — {args.effort!r} refused by board policy "
+                     "(grok 1.0.x errors on it; 2.0.6 ignores effort for Grok 4.7 with a warning — engine-grok.md)")
         if args.engine == "claude" and args.effort and args.effort not in CLAUDE_EFFORT:
             sys.exit("board: claude lanes take --effort " + "|".join(CLAUDE_EFFORT) + f" — {args.effort!r} refused"
                      + (": ultracode fans out dynamic workflows the controller never dispatched or budgeted (engine-claude.md)"
                         if args.effort == "ultracode" else " (engine-claude.md)"))
+        if args.engine == "agy" and args.effort and args.effort not in AGY_EFFORT:
+            sys.exit("board: agy lanes take --effort " + "|".join(AGY_EFFORT) + f" — {args.effort!r} refused (engine-agy.md)")
+        if args.engine == "agy" and re.search(r"-(low|medium|high|xhigh|max)$", args.model or ""):
+            sys.exit(f"board: agy lanes take the BASE model id with --effort — {args.model!r} carries its effort in the slug, "
+                     "which agy refuses as a conflict; pass e.g. --model gemini-4-neon --effort xhigh (engine-agy.md)")
         if args.engine == "codex" and args.effort and args.effort not in CODEX_EFFORT:
             sys.exit("board: codex lanes take model_reasoning_effort " + "|".join(CODEX_EFFORT) + f" — {args.effort!r} refused"
                      + (": ultra delegates to subagents the controller never dispatched or budgeted (engine-codex.md)" if args.effort == "ultra" else " (engine-codex.md)"))
@@ -5681,7 +5705,7 @@ def selftest() -> int:
             dry = run("launch", "3", "--agent", "impl-3-lane", "--engine", "codex", "--model", "gpt-6-sol", "--dry-run", "--", "plan.md")
             assert "codex exec" in dry and "lane-exit 3" in dry and "< " in dry and not (ws / "raw" / "lane-3-task3-lane.sh").exists(), dry
             dry = run("launch", "3", "--agent", "impl-3-gated", "--engine", "grok", "--model", "grok-4.7", "--after", "1,2", "--dry-run", "--", "plan.md")
-            assert "wait --agent impl-3-gated --task 1 --task 2 --timeout 0" in dry and dry.index("wait --agent") < dry.index("grok --cwd"), dry
+            assert "wait --agent impl-3-gated --task 1 --task 2 --timeout 0" in dry and dry.index("wait --agent") < dry.index("grok --no-auto-update --cwd"), dry
             out = run("launch", "3", "--agent", "impl-3-lane", "--engine", "grok", "--model", "grok-4.7", "--effort", "high",
                       "--owns", "app.py", "--extra=--always-approve", "--fg", "--", "plan.md")
             assert "finished rc=0" in out, out
@@ -5994,6 +6018,18 @@ def selftest() -> int:
         assert "CLAUDE_CODE_DISABLE_WORKFLOWS" not in run("launch", "3", "--agent", "impl-3-gk", "--engine", "grok", "--model", "grok-4.7", "--dry-run", "--", "plan.md")
         assert not any(e.get("agent") == "impl-3-grokmax" for e in load(ws).events)
         assert "--reasoning-effort xhigh" in run("launch", "3", "--agent", "impl-3-grokx", "--engine", "grok", "--model", "grok-4.7", "--effort", "xhigh", "--dry-run", "--", "plan.md")
+        # agy 1.5.21: no --cwd, -p swallows the next flag as the prompt → the brief goes on stdin; base id + --effort only
+        dry = run("launch", "3", "--agent", "impl-3-agy", "--engine", "agy", "--model", "gemini-4-hydrogen", "--effort", "xhigh", "--dry-run", "--", "plan.md")
+        assert "--cwd" not in dry and " -p" not in dry and "--effort xhigh" in dry and "--mode accept-edits" in dry and "< " in dry, dry
+        run("launch", "3", "--agent", "impl-3-agyslug", "--engine", "agy", "--model", "gemini-4-neon-xhigh", "--effort", "high", "--dry-run", "--", "plan.md", expect_fail=True)
+        run("launch", "3", "--agent", "impl-3-agyultra", "--engine", "agy", "--model", "gemini-4-neon", "--effort", "ultra", "--dry-run", "--", "plan.md", expect_fail=True)
+        lg = ws / "raw" / "agy-receipt.jsonl"
+        lg.parent.mkdir(parents=True, exist_ok=True)
+        lg.write_text('{"event":"init","conversation_id":"c-1","init":{"model":"gemini-4-hydrogen"}}\n'
+                      '{"event":"result","result":{"conversation_id":"c-1","status":"SUCCESS","num_turns":1,'
+                      '"usage":{"input_tokens":100,"output_tokens":5,"thinking_tokens":3,"cache_read_tokens":0,"total_tokens":105}}}\n')
+        rc_ = fetch_receipt(ws, type("S", (), {"engine": "agy", "log": "raw/agy-receipt.jsonl", "session": "", "task": "3", "agent": "x"})())
+        assert rc_.get("tokens") == 105 and rc_.get("session") == "c-1" and rc_.get("served") == "gemini-4-hydrogen", rc_
         # a stray brief is a task nobody planned — check says so; the file gone, the finding goes
         (ws / "task-9-brief.md").write_text("# Task 9: Stray\n")
         assert any("task 9: brief on disk but never queued" in f for f in check(load(ws))), check(load(ws))

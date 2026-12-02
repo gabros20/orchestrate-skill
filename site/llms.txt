@@ -33,7 +33,7 @@ Every journal event records the board release that wrote it; `board version` sho
 release since as a migration line (`none` or `action`). Lane receipts record the model that served them; Claude
 lanes run with workflows off. `posture=frontier|balanced|economy` picks a concrete harness · model · effort per role
 from a dated model catalog (independent benchmarks, prices, context, effort curves; `docs/research/model-selection/`;
-refreshed 2026-10-13 for Claude Haiku 5.5 — the economy Claude-only cheap worker at medium, prompts kept under its 100K price tier; Sol workers at medium). A worker whose plan assumption fails returns DESIGN_CONFLICT instead of a workaround;
+refreshed 2026-12-01 on AA II v5 / CAI v2.1 — Fable 5.2 @high is the frontier architect and reviewer, GPT-6.2 Astra @high the balanced architect, GPT-6.2 Sol the Codex worker, Kimi K3.1 Pro the economy peer). A worker whose plan assumption fails returns DESIGN_CONFLICT instead of a workaround;
 the controller routes it to a fresh strongest-tier architect (internal design) or the user (product behavior). Claude Code is the reference
 host; the skill is plain Agent Skills format (agentskills.io) with a host-adapter layer
 (references/shared-hosts.md), so it runs on Codex, Cursor, Antigravity, opencode, Grok Build,

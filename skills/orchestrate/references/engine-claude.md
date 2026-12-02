@@ -15,14 +15,19 @@ Produces:
 - A stream-json lane with usage in its final event, resumable by id, capped in dollars.
 
 Live-verified 2026-09-28, Claude Code 2.1.284 (Sonnet 5.5 launch day); flags from `claude --help`.
+Model ids and defaults re-checked 2026-12-01 on 2.1.333 (`claude --help`, binary strings, model-config docs — listing only).
 
 - **Models.** `claude-sonnet-5-5` (Sonnet 5.5: 1M ctx, 128k out, $2/$10 per M — Sonnet 5's price,
   ~30% faster, fewer tokens per task; adaptive thinking, Claude Code default effort `medium`) ≈
   worker/reviewer. `claude-opus-5-5` (Opus 5.5: $4/$20, default `medium`, thinking always on) ≈
-  orchestrator/reasoner. `claude-fable-5-1` ($10/$50) = hardest reasoning. `claude-haiku-5-5`
+  orchestrator/reasoner. `claude-fable-5-2` (Fable 5.2, 2026-11-09: $8/$40, 1M; the `fable` alias
+  on 2.1.333; Claude Code default `medium`, API default `high`; **forced tool use returns 400** —
+  never send `tool_choice` any/tool) = architect / hardest reasoning / reviewer; `claude-fable-5-1`
+  ($10/$50) is still selectable by id but superseded. `claude-haiku-5-5`
   (Haiku 5.5, 2026-10-07: 1M ctx, 128k out, $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 for
-  the whole request above it; effort `low..max`, default `medium`) = the cheap Claude worker; `haiku`
-  resolves to it on the Anthropic API from 2.1.293, to Haiku 4.5 (legacy) on Bedrock, Google Cloud,
+  the whole request above it; effort `low..max`, default `medium`) = the cheap Claude worker. Claude
+  Code runs Fable 5.2 and every 5.5 model at `medium` by default — pass `--effort` explicitly. `haiku`
+  resolves to Haiku 5.5 on the Anthropic API from 2.1.293, to Haiku 4.5 (legacy) on Bedrock, Google Cloud,
   Foundry and Claude Platform on AWS — pin the provider's Haiku 5.5 id there (Bedrock
   `anthropic.claude-haiku-5-5`) or set `ANTHROPIC_DEFAULT_HAIKU_MODEL` (re-checked 2026-10-13 on
   2.1.296, listing only). Dispatch it with an explicit effort — `medium` by default. Effort levels are

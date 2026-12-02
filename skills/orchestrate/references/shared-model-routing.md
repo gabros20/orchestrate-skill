@@ -27,9 +27,9 @@ Produces:
 |---|---|---|---|
 | **advisor** | rare judgment consults, OUT of the hot path | strongest (catalog: architect, frontier) | executes or edits |
 | **orchestrator** | plans, decomposes, assigns, measures | catalog row per posture (balanced: Opus 5.5 @high) | implements |
-| **reasoner** | architecture, hard debugging, algorithms | catalog architect row (balanced: Opus 5.5 @xhigh) | mechanical batches |
-| **architect** | redesign when reality breaks the plan (`shared-replan.md`) | catalog: Opus 5.5 @max frontier · @xhigh balanced; fresh context | implements |
-| **worker** | scoped execution, boilerplate, tests, transforms | catalog (balanced: Codex GPT-6.1 Sol @high; Claude-only Opus 5.5 @medium) | design decisions |
+| **reasoner** | architecture, hard debugging, algorithms | catalog architect row (balanced: Codex GPT-6.2 Astra @high; Claude-only Opus 5.5 @xhigh) | mechanical batches |
+| **architect** | redesign when reality breaks the plan (`shared-replan.md`) | catalog: Fable 5.2 @high frontier · Codex GPT-6.2 Astra @high balanced (Claude-only Opus 5.5 @xhigh); fresh context | implements |
+| **worker** | scoped execution, boilerplate, tests, transforms | catalog (balanced: Codex GPT-6.2 Sol @medium; Claude-only Opus 5.5 @medium) | design decisions |
 | **reviewer** | spec/quality/verification | catalog; lineage ≠ implementer's | writes |
 | **peer** | different-lineage second opinion | codex/grok | seeing the other peer's answer pre-synthesis |
 
@@ -61,7 +61,7 @@ end, never renumber.
 
 1. **Model — and reasoning effort — explicit on EVERY dispatch.** An omitted model silently
    inherits the session's most expensive one; an unset effort silently takes the host default
-   (Codex: `low` for gpt-6.1-sol and gpt-6-astra, `medium` for gpt-6-luna — and a user's config.toml
+   (Codex 0.172: `low` for gpt-6.2-sol, gpt-6.2-astra and gpt-6.1-terra, `medium` for gpt-6-luna; Claude Code: `medium` for Fable 5.2 and the 5.5 models — and a user's config.toml
    can pin it), the same silent-inheritance bug one rung down. Both appear in every prompt template
    header. Claude Code's Agent tool takes a per-invocation `effort` (≥ 2.1.292; agent frontmatter
    `effort` too; `CLAUDE_CODE_EFFORT_LEVEL` outranks both), as do workflow `agent()` and xcli flags;
@@ -109,7 +109,8 @@ end, never renumber.
    the plot by eye — treat as approximate, re-derive before citing anywhere binding) puts
    `gpt-5.6-luna` at max effort at ≈51 index for ~$0.21/task against `gpt-5.6-sol` at low effort at
    ≈49.5 for ~$0.20 (GPT-5.6 figures; GPT-6 Sol/Luna halve those prices, the shape of the lane
-   holds — re-measure on the model you dispatch); the one field comparison beside it (~10 parallel tasks, self-reported) found
+   holds — re-measure on the model you dispatch; on AA II v5, 2026-12-01, GPT-6.2 Sol at low (40.6, $0.18)
+   beats GPT-6 Luna at max (27.9, $0.15), so the cheap lane is now Sol at low); the one field comparison beside it (~10 parallel tasks, self-reported) found
    the cheap-at-max lane succeeding ~70% of the time at ~70% lower cost, while the strong model
    finished ~50% faster and in fewer turns — a speed gap a second, contradicting hands-on report
    also saw, adding ~20% higher quality on the strong model at medium effort. Route the

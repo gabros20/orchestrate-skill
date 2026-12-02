@@ -11,6 +11,59 @@ The release procedure synchronizes `.codex-plugin/plugin.json`, `skills/orchestr
 board's `VERSION` and `MIGRATIONS` line, this changelog, git tag `v<version>`, and the matching GitHub
 Release (`scripts/bump`, then `scripts/release`). Runtime `SKILL.md` contains no version metadata.
 
+## [1.39.0] — 2026-12-01
+
+### Changed
+
+- **Model catalog sweep: every non-Google row** (`shared-model-catalog.md`, board `CATALOG`, the engine blocks for
+  codex, claude, kimi and opencode, `shared-model-routing.md`; refresh
+  `docs/research/model-selection/refresh-2026-12-01-sweep/`, with 7 lanes plus an Opus fact-check).
+  - **Index re-base:** every cell is now on AA II v5.0.2 / CAI v2.1.
+  - **Model ids:**
+    - Fable 5.1 → **Fable 5.2** ($8/$40).
+    - GPT-6 Astra → **GPT-6.2 Astra** ($8/$40).
+    - GPT-6.1 Sol → **GPT-6.2 Sol** ($2/$10; 500K in Codex).
+    - K3 → **Kimi K3.1 Pro** ($2/$10).
+    - **GPT-6.1 Terra** is added as the cheap vision and computer-use option.
+  - **Picks that moved:**
+    - architect frontier: Opus max → **Fable 5.2 high** (II 61.9 at $9.08 vs 59.1 at $10.04).
+    - architect balanced: → **GPT-6.2 Astra high** (60.3 at $2.07).
+    - long-horizon frontier: → **Fable 5.2 high** (CAI 58.2 at $7.51 = Opus max at $12.61).
+    - grinder frontier: Sonnet max → **GPT-6.2 Astra max** · fable @high (Bug Hunt 62.7 vs 51.3, at $28 vs $154;
+      CAI Fable high 58.2 > Sonnet max 56.3).
+    - every 6.1 Sol pick → 6.2 Sol.
+    - cheap worker: Luna → **6.2 Sol low** (II 40.6 vs 27.9).
+    - economy worker: MiMo → **GLM-5.3-Flash** (CAI 38.5 at $0.60).
+    - reviewer frontier: Fable 5.2 high or **Astra 6.2 xhigh**.
+    - peer: K3 → K3.1 Pro (`kimi-code/k3.1-pro` on the managed plan).
+  - **Max regresses** for Fable 5.2 and Sol 6.2 in agent loops, so neither runs at max by default.
+  - **Surface defaults:** Claude Code runs Fable 5.2 and the 5.5 models at medium; Codex runs the 6.2 models
+    and Terra at low. Lanes always pass effort explicitly.
+  - **Architect default:** `prompt-architect.md` and `shared-replan.md` now follow the catalog's architect
+    pick instead of naming Opus max.
+
+### Fixed
+
+- **Field scoring and friction, from the five v1.37 field runs** (ledger E-2026-12-01-a/b/d, all
+  verified by a read-only rescore and selftest fixtures):
+  - **`board launch` journals the reviewer's role.** A role-less reviewer lane no longer counts as a new
+    implementer attempt. trilith-lab: worker attempts 20 → 12. Old journals rescore correctly.
+  - **`board score` schema 2:**
+    - A finish **stands** while its commit is still in history, so commits after it are normal. kleber's
+      finished run now stands.
+    - Unreviewed passes count only on tasks a worker built, and `closed_unbuilt` counts the rest:
+      eagle 303 → 151 + 76.
+    - Attempts per accepted task count done tasks only: pronto 1.85 → 1.31, digital 1.89 → 0.89.
+  - **`board note`** takes `--msg` like every other transition verb.
+  - **`board learn`** truncates an over-long line at a word boundary instead of refusing it. These two
+    caused 55 refusals and usage errors.
+  - **Not shipped:** E-2026-12-01-c, a calibration anchor on worker cards. Worker overconfidence is real
+    (returns bias +0.21 / +0.24 on the dual-review runs, up to +0.70 on trilith-lab; unchanged by every rescore), but only field runs can measure that fix.
+- **`model-catalog-refresh`:**
+  - `prepare_run.py --tag` starts a second refresh on the same date without overwriting the first.
+  - The research contract now asks each lane for the short `task-N-report.md` its card expects. Every
+    lane had skipped it under "write only your output file".
+
 ## [1.38.0] — 2026-12-01
 
 ### Fixed

@@ -15,7 +15,8 @@ Produces:
 - `.orchestrate/design-delta-N.md`: root cause, design change, decisions, plan delta, user questions.
 
 Agent tool or lane, model from `shared-model-catalog.md`'s architect row for the run's posture — frontier
-Opus 5.5 `max` (+ GPT-6 Astra `xhigh` as a second opinion), balanced Opus 5.5 `xhigh`, economy GPT-6.1 Sol `xhigh` —
+Fable 5.2 `high` (+ GPT-6.2 Astra `xhigh` as a second opinion), balanced GPT-6.2 Astra `high` (Claude-only Opus 5.5
+`xhigh`), economy GPT-6.2 Sol `xhigh` (Claude-only Opus 5.5 `high`) —
 fresh context, agent `arch-N` (`board dispatch N --role architect`). Writes the delta file only;
 the controller records the decisions and edits the plan.
 

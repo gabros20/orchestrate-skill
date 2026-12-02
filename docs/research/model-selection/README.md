@@ -3,6 +3,8 @@
 > Fact-checked by a fresh-context final gate (Opus): round 1 failed with 25 findings, all applied.
 > **Refreshed 2026-12-01** for Google Gemini 4 and the Antigravity CLI — [refresh-2026-12-01/SYNTHESIS.md](refresh-2026-12-01/SYNTHESIS.md)
 >
+> **Swept 2026-12-01** for every non-Google row (Fable 5.2, GPT-6.2, Terra, Kimi K3.1 Pro; AA II v5 / CAI v2.1) — [refresh-2026-12-01-sweep/SYNTHESIS.md](refresh-2026-12-01-sweep/SYNTHESIS.md)
+>
 > **Refreshed 2026-10-13** for Claude Haiku 5.5 — [refresh-2026-10-13/SYNTHESIS.md](refresh-2026-10-13/SYNTHESIS.md)
 > (changes table first); the catalog reference carries the result.
 > Reddit evidence is search excerpts only; the Reddit-via-RSS follow-up lane stalled and was stopped.

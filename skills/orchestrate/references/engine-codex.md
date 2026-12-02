@@ -14,19 +14,19 @@ Inputs:
 Produces:
 - A launch that cannot silently misfire, a resumable cached session, and a journaled usage receipt.
 
-Live-verified 2026-09-16, codex 0.154.0, ChatGPT account; model catalog re-read 2026-09-22 from
-0.155.1's `~/.codex/models_cache.json` (the GPT-6 Sol/Luna launch day — a live turn on them was
-blocked by the account's usage limit, so their rows below are catalog facts, not receipts). Probe
+Live-verified 2026-09-16, codex 0.154.0, ChatGPT account; model catalog re-read 2026-12-01 from
+0.172.0's `~/.codex/models_cache.json` (listing only — no turn was sent, so the 6.2 rows below are
+catalog facts, not receipts). Probe
 `codex exec --help` once per session — flags drift per release (`shared-lane-hygiene.md` rule 1).
 
 ```bash
 codex --version && codex login status          # preflight; not logged in → user runs `codex login`
 OUT=$(mktemp); SPEC=$(mktemp -t codex-spec.XXXXXX)   # brief → spec file (never inline quoting)
-codex exec --cd /path/to/repo -m gpt-6-astra -c model_reasoning_effort=high \
+codex exec --cd /path/to/repo -m gpt-6.2-astra -c model_reasoning_effort=high \
   --sandbox workspace-write -c sandbox_workspace_write.network_access=true \
   --worktree --json -o "$OUT" - < "$SPEC" > events.jsonl 2> stderr.txt
 ID=$(head -1 events.jsonl | python3 -c 'import json,sys; print(json.load(sys.stdin)["thread_id"])')
-board dispatch N --agent impl-N-codex --model gpt-6-astra --engine codex --session "$ID" --log raw/lane-N.jsonl
+board dispatch N --agent impl-N-codex --model gpt-6.2-astra --engine codex --session "$ID" --log raw/lane-N.jsonl
 cat "$OUT"; git -C /path/to/repo status --short   # read the result; inspect what it actually changed
 ```
 - Prompt from stdin with `-`; a positional prompt needs `</dev/null` or codex waits forever.
@@ -42,23 +42,22 @@ cat "$OUT"; git -C /path/to/repo status --short   # read the result; inspect wha
   `turn.started` / `item.completed` / `turn.completed{usage}` / `error`). `turn.completed.usage` is
   the receipt (`board return --tokens`) — journal the ROOT turn only: nested subagent tokens
   already roll up into it (0.151+), counting them twice overstates the run.
-- **`gpt-6.1-sol` replaced `gpt-6-sol` on 2026-09-29** ($2/$10, "near-Astra performance at a lower
-  cost"; Codex catalog default effort `low`; AA Coding Agent Index 63 at $1.04/task) — repin. Codex
-  exposes 272K context (872K max) though the API offers 1.05M; GPT-6 Sol/Luna need Codex ≥ 0.157.0
-  (0.158.0 current); `gpt-5.5` retires 2026-10-14. Picks per role: `shared-model-catalog.md`.
-- Models (GPT-6 family, released 2026-09-22; 272k context each): **`gpt-6-astra`** (flagship —
-  reasoner/advisor/peer; $10/$50 per M; default effort `low`; efforts `low..max` + `ultra`; needs
-  client ≥0.153) · **`gpt-6-sol`** (standard worker/reviewer — "complex coding at a lower cost";
-  $2/$10; default `medium`; `low..max` + `ultra`) · **`gpt-6-luna`** (cheap worker —
-  research/mechanical/high-volume; $0.10/$0.50; default `medium`; tops at `max`, no `ultra`).
-  The GPT-5.6 trio is still listed but superseded — the catalog's own upgrade map: `gpt-5.6-sol`
-  → `gpt-6-sol`, `gpt-5.6-terra` → `gpt-6-sol` (there is no GPT-6 Terra), `gpt-5.6-luna` →
-  `gpt-6-luna`; GPT-6 Sol and Luna cost half their 5.6 predecessors. Catalog:
-  `~/.codex/models_cache.json` — re-read it before pinning.
+- Models (codex 0.172.0 catalog, 2026-12-01; picks per role: `shared-model-catalog.md`):
+  **`gpt-6.2-astra`** (flagship — architect/reviewer/peer; $8/$40 per M, 2× input and 1.5× output
+  above 272K; 272K context in Codex, 872K max) · **`gpt-6.2-sol`** (standard worker/reviewer — "fast,
+  go-to model for coding"; $2/$10, same >272K rule; **500K** context [L], 872K max) ·
+  **`gpt-6.1-terra`** (vision / computer use only — "visual understanding and computer use"; $1/$5,
+  same >272K rule; 500K) · **`gpt-6-luna`** ($0.10/$0.50; 272K; default `medium`; tops at `max`, no `ultra`;
+  dominated by Sol `low`). The 6.2 models and Terra **default to effort `low`** in Codex — always
+  pass `model_reasoning_effort`. `gpt-6.1-sol` and `gpt-6-astra` are "previous generation"
+  (still run — repin to 6.2), `gpt-6-sol` is legacy. `gpt-5.6-sol` / `gpt-5.6-terra` retire
+  2026-12-23 (upgrade map: → `gpt-6.2-sol` / `gpt-6.1-terra`; Codex cache only, not on OpenAI's
+  deprecation page); `gpt-5.6-luna` has no retirement entry. A hidden `gpt-reserve` slug is not a
+  pick. Catalog: `~/.codex/models_cache.json` — re-read it before pinning.
 - Effort `-c model_reasoning_effort=low|medium|high|xhigh|max|ultra` — `ultra` = maximum reasoning
-  with **automatic delegation** (astra/sol): the lane spawns subagents the controller never
+  with **automatic delegation** (astra/sol/terra): the lane spawns subagents the controller never
   dispatched or budgeted, so `board launch --engine codex` refuses `ultra` (and any value outside
-  `low..max`); a `--fast` service tier (1.5× speed) exists per model. Unknown values error loudly.
+  `low..max`); a `--fast` service tier exists per model (2× speed on the 6.2 models, 1.5× on Terra and Luna). Unknown values error loudly.
 - Multi-agent: `[features] multi_agent = true` (stable; `multi_agent_v2` exists, unstable). Agents:
   `~/.codex/agents/<name>.toml` — `name`, `description`, `model`, `model_reasoning_effort`,
   `developer_instructions`, optional `sandbox_mode` (NOT `sandbox`); pin cheap research tiers there.

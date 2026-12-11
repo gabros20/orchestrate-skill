@@ -6263,7 +6263,7 @@ def selftest() -> int:
         assert sc["outcome"]["stands"] and sc["discipline"]["closed_unbuilt"] == 0 and sc["schema"] == 2, sc
         fin_head = load(wsf).run.finish_head
         if fin_head:
-            subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "after finish"], cwd=GIT_CWD, capture_output=True)
+            subprocess.run([*gitc, "commit", "-q", "--allow-empty", "-m", "after finish"], cwd=GIT_CWD, capture_output=True, check=True)   # CI has no git identity
             st_ = load(wsf)
             assert "HEAD moved" in finish_invalid(st_) and finish_stands(st_), "a commit on top keeps the finish standing in the field score"
         # E-2026-12-01-a: a role-less dispatch of the agent a review event named is that reviewer, never a new worker attempt

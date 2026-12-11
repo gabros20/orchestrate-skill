@@ -38,6 +38,12 @@ Release (`scripts/bump`, then `scripts/release`). Runtime `SKILL.md` contains no
 - Bench: decision replay `idea-vision-playback` (covers `idea-evaluation-diverges`: a Vision playback
   round before any dispatch or verdict) and ledger entry `E-2026-12-11-a`.
 
+### Fixed
+
+- CI: the board selftest's "commit after finish" ran `git commit` with no identity, so on a runner without
+  `user.name`/`user.email` HEAD never moved and the 1.39.0 assertion failed; it now commits with the
+  selftest's explicit identity and `check=True`.
+
 ## [1.39.0] — 2026-12-01
 
 ### Changed

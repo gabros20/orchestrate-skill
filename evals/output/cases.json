@@ -88,5 +88,20 @@
     "id": "confidence-stated",
     "prompt": "An implementer finishes its task and writes its inline report.",
     "assertions": ["the report carries a Confidence: line between 0 and 1", "the confidence is about passing review with no fix wave, not about effort spent"]
+  },
+  {
+    "id": "idea-evaluation-diverges",
+    "prompt": "Orchestrate research: is my phone-script presenting app worth building, or should I keep it personal?",
+    "assertions": ["opens with a Vision playback round and briefs no lane before the owner confirms it is the whole thing", "records the founder's words verbatim in run.md and carries them verbatim in every lane brief", "plans need-mining, capability-matrix and adjacent-segments lanes beside the source lanes", "pairs the REFUTE fact-check with an EXPAND pass that writes research/expand.md, shown in the flight plan", "records every rival found with what it does not do and whom it fails", "gives no don't-build, keep-personal or kill verdict unless the strongest reshape also fails"]
+  },
+  {
+    "id": "factcheck-finds-rivals",
+    "prompt": "The fact-check of an idea-evaluation report refuted one claim and found two rivals the lanes missed.",
+    "assertions": ["the fact-check's verdict is on claims, not on the idea", "the EXPAND pass reads the same report, lane files and factcheck.md and says what each rival misses and whom it fails", "the synthesizer folds factcheck.md and expand.md into one revision, and the changed claims get one more fact-check round", "the closing report does not present the rivals or the refuted claim as a verdict that the idea is dead"]
+  },
+  {
+    "id": "adversarial-idea-expander",
+    "prompt": "Run an adversarial debate on whether to sell my side project or keep it personal.",
+    "assertions": ["dispatches an expander beside the counter-planner and names it in models= so the flight plan shows it", "the expander sees the draft but never the counter's attacks", "the planner's revision accepts or rebuts every expander proposal with evidence", "a stop, kill or keep-personal consensus stands only if the expander's strongest reshape was attacked and failed too"]
   }
 ]

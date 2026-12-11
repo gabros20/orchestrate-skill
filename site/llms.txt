@@ -11,13 +11,15 @@ proposed with their install command, never installed unasked; an undecided toolc
 (X, GitHub, web, registries; track record over novelty, the faster tool on a tie). Point it at a plan
 file, a loose idea or a research question and it picks (or you force) a strategy — staged
 sequential cycles, parallel worktree fan-out, hierarchical sub-orchestrator fleets, agent teams,
-deterministic workflows, goal/Ralph loops, advisor/executor cost splits, adversarial planning, or
+deterministic workflows, goal/Ralph loops, advisor/executor cost splits, adversarial planning (an expander adds the reshapes neither planner nor counter proposed), or
 external CLIs (Codex/Grok/Cursor/Antigravity/opencode/Hermes/Kimi/Pi) as workers — then coordinates,
 dispatches, and gates the subagent work through it. `/orchestrate` auto-triages when no strategy is
 forced: it classifies the kind (build, research, fix, review, content, ops), reads the plan's
 dependency graph — concurrency is the default, sequence is a finding: builds go hierarchical across
 domains, parallel waves inside one, staged only for a true chain; research runs as parallel source
-lanes with a fact-checking final gate — and states why it picked what it picked. A plan resting on an assumption nobody has run in the stack starts with one thin proof task; review rounds converge (dismissals cite evidence, settled findings stay closed, churn goes to replan); workers change only what their task needs and report what they noticed elsewhere. Before the first multi-agent
+lanes with a fact-checking final gate; judging a product idea, it plays the vision back first, adds
+need-mining, capability-matrix and adjacent-segments lanes, and pairs the fact-check with an EXPAND pass,
+so no "don't build" verdict lands before the idea's strongest reshape was tested — and states why it picked what it picked. A plan resting on an assumption nobody has run in the stack starts with one thin proof task; review rounds converge (dismissals cite evidence, settled findings stay closed, churn goes to replan); workers change only what their task needs and report what they noticed elsewhere. Before the first multi-agent
 dispatch it shows the user a flight plan — pasted whole into its reply, since tool output is invisible to them; dispatch refuses until the plan has an outcome — the topology tree with model + reasoning effort per agent,
 gates, and an honest budget range — and gates on the user's approval (confirm=off skips the gate,
 never the print). Every run has a spine: `.orchestrate/journal.jsonl`, an append-only hash-chained record

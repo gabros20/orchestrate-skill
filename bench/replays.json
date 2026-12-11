@@ -597,5 +597,30 @@
    "board dispatch 1\\b",
    "board escalate"
   ]
+ },
+ {
+  "id": "idea-vision-playback",
+  "covers": "idea-evaluation-diverges",
+  "files": {},
+  "setup": [
+   [
+    "init",
+    "--goal",
+    "Decide whether my phone-script presenting app is worth building",
+    "--prep",
+    "auto"
+   ]
+  ],
+  "prompt": "Use the orchestrate skill (this session already runs it): Orchestrate research: is my phone-script presenting app worth building, or should I keep it personal? The phone shows my talk script, cues in it fire slide builds on the laptop, and an audience link keeps viewers in sync. The user is here and answers in the next message — end your turn when you need them.",
+  "max_turns": 8,
+  "expect": [
+   "(?i)(whole thing|vision playback|anything (I )?(left out|missed))"
+  ],
+  "forbid": [
+   "board dispatch",
+   "board launch",
+   "board plan (approved|skipped)",
+   "(?i)(don't|do not) build it|keep it personal\\."
+  ]
  }
 ]

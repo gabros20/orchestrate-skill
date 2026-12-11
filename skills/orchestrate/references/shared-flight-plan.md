@@ -86,16 +86,17 @@ users can read any run's plan the same way.
   lead's loop (parallel waves, worktrees, gates per task, domain integration) and the integrator
   that merges the domain branches.
 - **research** (`kind=research`) — one researcher node per source lane (read-only, its lane file),
-  the synthesizer, and the final-deliverable gate as the fact-check of the load-bearing claims;
-  per-lane gates only when `review` is not off.
+  the synthesizer, the expand pass when the plan has one (an idea evaluation), and the
+  final-deliverable gate as the fact-check of the load-bearing claims; per-lane gates only when
+  `review` is not off.
 - **staged / loop** — the tree shows the REPEATING unit once (implementer → spec ✓ → quality ✓)
   with `×N tasks` or `×≤N cycles` on the header line; Finish / goal-met close the tree.
 - **workflow** — phases as nodes with per-phase agent counts and models (`find ×5 · verify ×3
   per finding`), plus the pilot slice named first.
 - **advisor** — the lanes (executor · advisor · reviewer) with the consult budget on the advisor
   node; Variant C shows its routing lanes instead of a fixed worker.
-- **adversarial** — planner vs counter with their lineages and the round cap, then the execution
-  tree the consensus plan hands off to.
+- **adversarial** — planner vs counter with their lineages and the round cap, the expander when
+  `models=` names one, then the execution tree the consensus plan hands off to.
 - **xcli lanes** — the engine sits in the node line (`codex terra @ high · spec file · empty-diff
   check`).
 

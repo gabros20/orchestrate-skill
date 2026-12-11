@@ -215,5 +215,33 @@
       "references/strategy-loop.md",
       "references/prompt-evolve.md"
     ]
+  },
+  {
+    "id": "idea-evaluation-research",
+    "prompt": "Orchestrate deep research on whether my script-first presenting app is worth building and selling.",
+    "expected_references": [
+      "references/shared-prepare.md",
+      "references/triage.md",
+      "references/shared-research.md",
+      "references/prompt-researcher.md",
+      "references/prompt-verifier.md"
+    ],
+    "forbidden_references": [
+      "references/strategy-staged.md",
+      "references/prompt-implementer.md",
+      "references/prompt-integrator.md"
+    ]
+  },
+  {
+    "id": "adversarial-idea-debate",
+    "prompt": "Have planners debate whether to turn my side project into a product, with an expander proposing reshapes.",
+    "expected_references": [
+      "references/strategy-adversarial.md",
+      "references/prompt-planner-debate.md"
+    ],
+    "forbidden_references": [
+      "references/strategy-loop.md",
+      "references/prompt-evolve.md"
+    ]
   }
 ]

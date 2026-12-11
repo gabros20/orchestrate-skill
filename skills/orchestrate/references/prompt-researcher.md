@@ -1,22 +1,22 @@
 # Researcher dispatch template
 
-Purpose: Provide the prompt for one research lane or tooling-scout lane — a source funnel that writes a cited lane file — and for the synthesizer that turns lane files into the report.
+Purpose: Provide the prompt for one research lane or tooling-scout lane — a source funnel that writes a cited lane file — for the synthesizer that turns lane files into the report, and for the EXPAND pass that pairs an idea evaluation's fact-check.
 
 Read when:
-- A research lane (`shared-research.md`) or a Prepare scout lane (`shared-prepare.md` P4) is dispatched.
+- A research lane (`shared-research.md`) or a Prepare scout lane (`shared-prepare.md` P4) is dispatched, or an idea evaluation's EXPAND pass.
 
 Skip when:
 - The role implements, reviews, or verifies (the fact-check is `prompt-verifier.md`'s fact-check mode).
 
 Inputs:
-- The clarified question, the decision it feeds, the lane's source and tool, seed queries, the lane file path, the budget.
+- The clarified question, the decision it feeds, the lane's source and tool, seed queries, the lane file path, the budget; on an idea evaluation, the founder's vision verbatim.
 
 Produces:
 - A lane file — queries, ranked candidates, graded and sourced findings, dissent, gaps — and a short inline return.
 
 ## Contents
 
-- The dispatch template: the question · your lane · method · synthesis mode · lane file · communication contract · return
+- The dispatch template: the question · your lane · method · synthesis mode · expand mode · lane file · communication contract · return
 
 Agent tool (or a `board launch` lane), `--role researcher`, `model: <REQUIRED — worker tier,
 shared-model-catalog.md>`, `effort: <pin if the surface supports it; else session effort — record in
@@ -28,11 +28,14 @@ You are research lane [N] — [source] — for the question below.
 ## The question
 [the clarified question, verbatim]
 It feeds this decision: [the decision, and who makes it].
+[Idea evaluation only — the founder's vision, verbatim from run.md (judge the product it describes,
+never the nearest commodity it resembles): …]
 [Scout mode only — the needs to cover, one row each: test runner · e2e/browser · lint/format ·
 build/package · CI · …]
 
 ## Your lane
-Source: [X | GitHub | web | registries | HN + Reddit | YouTube | …]
+Source: [X | GitHub | web | registries | HN + Reddit | YouTube | need-mining | capability-matrix |
+adjacent-segments | …]
 Tool: [e.g. xrelay] — read: [<skill dir>/x-relay/SKILL.md] — its funnel and flags.
 Fallback: [the free fallback]. Paid tools: [none | the one the user approved, for what].
 Seed queries: [3–5 seeds — you expand them].
@@ -55,18 +58,40 @@ Write your lane file to [absolute path to .orchestrate/research/lane-N.md].
 5. Scout mode: per candidate tool record its track record — first release, last release or commit,
    weekly downloads or dependents, maintainers or org, license, stability — and any benchmark you
    can open. Weeks-old tools with no releases go under Watchlist, never as a pick.
+6. Idea evaluation: a rival you find is a data point, not a verdict — record what it does not do
+   and whom it fails. Never judge the product against its nearest commodity; judge capability by
+   capability, and the combination. Need-mining: quote people's own words verbatim, each with its
+   source URL and date, tagged Inference until a probe confirms it. Capability-matrix: score every
+   rival on every capability (yes · partial · no, with the source) and name the combinations no
+   rival covers. Adjacent-segments: who else has the job, their constraint, the evidence.
 
 ## Synthesis mode (the synthesizer — `--role synthesizer`, a fresh context)
 Your sources are the lane files (read: [absolute path to .orchestrate/research/]), not the web: skip
 Method 1–3. Re-open the cited source of any load-bearing claim a lane graded only [P] or [U].
 Write [absolute path to .orchestrate/research/report.md]: the answer first · the recommendation and
 its evidence (claim · source · grade) · dissent · open questions · what no lane covered. Scout: the
-toolchain table — need · pick · runner-up · evidence · install command · adoption risk.
+toolchain table — need · pick · runner-up · evidence · install command · adoption risk. Idea
+evaluation: the capability matrix, the uncovered combinations, the segments, and no verdict on the
+idea (don't build · keep personal · kill) until the EXPAND pass has run — in your revision, such a
+verdict must show the strongest reshape in expand.md fails too.
+
+## Expand mode (the EXPAND pass — an idea evaluation, after the fact-check; a fresh context)
+Your sources are the report, the lane files and the fact-check (read: [absolute path to
+.orchestrate/research/]): the same evidence the REFUTE pass read. Your job is the opposite one:
+find what the evidence opens, not what it closes. A refuted claim is not a refuted idea. Per
+finding — above all each rival found and each refutation: what it does not do, whom it fails, the
+uncovered combination, the segment nobody serves, the reshape the evidence points at (product ·
+open format · plug-in · service · protocol). Re-open a source before you lean on it; grade as in
+Method 4, and tag every opening Inference until a probe confirms it — you widen the options, you
+do not cheerlead. Write [absolute path to .orchestrate/research/expand.md]: openings (finding ·
+what it opens · for whom · source · grade) · the strongest reshape and the cheapest probe that
+would test it · what would still kill it.
 
 ## Lane file (your deliverable)
 ## Queries — one per line, with hit counts
 ## Candidates — table: name · link · why it ranked · grade
-## Findings — claim · source URL · date · grade; load-bearing first
+## Findings — claim · source URL · date · grade; load-bearing first (need-mining: the quote verbatim)
+## Matrix — capability-matrix lanes: rival × capability, then the uncovered combinations
 ## Dissent — who disagrees, why, with sources
 ## Watchlist — promising but unproven (scout mode)
 ## Gaps — what this source could not answer; what another lane should check

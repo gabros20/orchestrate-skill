@@ -75,12 +75,13 @@ import time
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.39.0"   # the release; == skills/orchestrate/VERSION == plugin.json == CHANGELOG top == MIGRATIONS top (check-sync)
+VERSION = "1.40.0"   # the release; == skills/orchestrate/VERSION == plugin.json == CHANGELOG top == MIGRATIONS top (check-sync)
 SCHEMA = 2           # the journal's shape; bumps ONLY for a breaking change, with an in-place upgrader (migrate_v1 is one)
 # What a run started on an older release must know. Newest first, one line per release: "none" = additive, nothing to
 # do · "action" = do it, then `board version --ack V --msg ".."` (a check finding, so finish refuses, until acked).
 # Automatic journal rewrites never live here — they run on open (journal_path), like the v1→v2 upgrade.
 MIGRATIONS = (
+    ("1.40.0", "none", "idea evaluation: Prepare opens a product-idea question with a Vision playback (vision kept verbatim in run.md and every brief); research adds need-mining, capability-matrix and adjacent-segments lanes and a paired EXPAND pass after every REFUTE fact-check (research/expand.md); adversarial adds an expander role, mandatory on product-idea debates — additive, a run in progress is untouched"),
     ("1.39.0", "none", "catalog sweep 2026-12-01: Fable 5.2 / GPT-6.2 Astra+Sol / Kimi K3.1 Pro defaults (architect frontier = fable @high), AA II v5 / CAI v2.1; score schema 2 (finish stands = finish commit still in history; unreviewed only on built tasks; per_accepted over done tasks); launch journals reviewer roles; note --msg; learn truncates — running lanes keep their models"),
     ("1.38.0", "none", "agy lanes: brief on stdin, no --cwd, --mode accept-edits, --print-timeout 60m, base model id + --effort (a suffixed slug is refused), agy-log receipt; grok lanes add --no-auto-update (Grok Build 2.x = Grok TUI + Cursor harness; cursor engine is legacy); catalog refresh 2026-12-01 adds Gemini 4 Neon (long-horizon frontier co-pick) and Hydrogen (peer) — CATALOG defaults unchanged"),
     ("1.37.0", "none", "dispatch / review --agent / launch write the agent's card (.orchestrate/prompts/<agent>.md) and print the line that starts its prompt; return and gate read the card's report/findings paths; dispatch infers the role from the agent name; next names the exact review and gate commands — additive, a run in progress just gains cards"),
@@ -2531,8 +2532,9 @@ def render_plan(st: State, why: str = "", wrap: int = 100, full: bool = False, r
     tasks = [t for t in st.ordered() if t.state != "done"]   # what will still run: finished work (Prepare's scout lanes) is not on the bill
     if strategy == "hierarchical":
         tasks = [t for t in tasks if "." not in t.id]   # top-level tasks are the domains; a lead's dotted subtasks are its own fan-out
-    if research:   # the synthesis and fact-check tasks are drawn as the synthesizer and the final gate, never as more lanes
-        tasks = [t for t in tasks if not re.match(r"\s*(synth|fact.?check|final gate)", t.title or "", re.I)]
+    expand = research and any(re.match(r"\s*expand", t.title or "", re.I) for t in tasks)   # an idea evaluation's EXPAND pass
+    if research:   # the synthesis, fact-check and expand tasks are drawn as the synthesizer, the final gate and the expand pass, never as more lanes
+        tasks = [t for t in tasks if not re.match(r"\s*(synth|fact.?check|final gate|expand)", t.title or "", re.I)]
     n = len(tasks)
     gates = gate_names(str(d.get("review") or "dual"))
     agents = 0
@@ -2553,7 +2555,8 @@ def render_plan(st: State, why: str = "", wrap: int = 100, full: bool = False, r
     host = st.meta.get("host")
     lines.append(f"controller · orchestrator {tier('orchestrator')}" + (f" · {host}" if host else ""))
     worker_line = f"{tier('worker')}{at('worker')}" + (f" · engine {engine}" if engine != "claude" else "")
-    extra_roles = [r for r in models if r not in ("orchestrator", "worker", "reviewer", "reasoner", "peer", "advisor")]
+    extra_roles = [r for r in models if r not in ("orchestrator", "worker", "reviewer", "reasoner", "peer", "advisor")
+                   and not (r == "expander" and strategy == "adversarial")]
 
     def gate_lines(prefix: str) -> None:
         nonlocal agents
@@ -2600,6 +2603,11 @@ def render_plan(st: State, why: str = "", wrap: int = 100, full: bool = False, r
             lines.append(f"├─ synthesizer · {tier('orchestrator')} · fresh context, reads the lane files, writes research/report.md")
             agents += 1
             count("orchestrator")
+            if expand:
+                lines.append(f"├─ expand pass · {tier('reviewer')}{at('reviewer')} · fresh context, after the fact-check: "
+                             "reads the same evidence for what it opens, writes research/expand.md")
+                agents += 1
+                count("reviewer")
         else:
             lines.append(f"├─ integrator · {tier('orchestrator')} · merge gates decide readiness")
             agents += 1
@@ -2639,6 +2647,9 @@ def render_plan(st: State, why: str = "", wrap: int = 100, full: bool = False, r
         gate_lines("│  ")
     elif strategy == "adversarial":
         lines.append(f"├─ planner A · {tier('reasoner')} vs counter-planner B · {tier('peer')} · round cap 2")
+        if models.get("expander"):
+            lines.append(f"├─ expander · {tier('expander')} · reshapes neither side proposed, weighed in the revision")
+            agents += 1
         lines.append(f"├─ synthesis · {tier('orchestrator')} → hardened plan")
         agents += 3
         lines.append(f"├─ then ×{n} tasks staged: implementer · {worker_line}")
@@ -6252,7 +6263,7 @@ def selftest() -> int:
         assert sc["outcome"]["stands"] and sc["discipline"]["closed_unbuilt"] == 0 and sc["schema"] == 2, sc
         fin_head = load(wsf).run.finish_head
         if fin_head:
-            subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "after finish"], cwd=GIT_CWD, capture_output=True)
+            subprocess.run([*gitc, "commit", "-q", "--allow-empty", "-m", "after finish"], cwd=GIT_CWD, capture_output=True, check=True)   # CI has no git identity
             st_ = load(wsf)
             assert "HEAD moved" in finish_invalid(st_) and finish_stands(st_), "a commit on top keeps the finish standing in the field score"
         # E-2026-12-01-a: a role-less dispatch of the agent a review event named is that reviewer, never a new worker attempt
@@ -6428,12 +6439,19 @@ def selftest() -> int:
         assert "researcher · lane 1 X lane" in pl and "read-only · writes research/lane-1.md" in pl and "factcheck reviewer per lane" in pl, pl
         assert "synthesizer" in pl and "refutes the load-bearing claims" in pl and "integrator" not in pl and "commit by path" not in pl, pl
         assert "gates   lanes: factcheck · the final gate is the fact-check" in pl and "lane 4" not in pl and "3 lanes → 3 lane files" in pl, pl
+        assert "expand pass" not in pl, "no expand task, no expand node"
+        run("todo", "5", "expand pass")   # an idea evaluation pairs the fact-check with an EXPAND pass: drawn as its own node, never as a lane
+        pl = run("plan")
+        assert "expand pass · " in pl and "writes research/expand.md" in pl and "lane 5" not in pl and "3 lanes → 3 lane files" in pl, pl
         assert "kind research · prep full · 1 decision(s) by the user · 1 assumed" in pl and "tools   research: xrelay·ghrelay·web" in pl, pl
         assert "[10] tools" in pl and "10 tools" in run("plan", "--format", "md"), pl
         runmd = (wsp / "run.md").read_text()
         assert "kind: research · prep: full" in runmd and "tools: research: xrelay·ghrelay·web" in runmd, runmd
         assert role_tier("researcher") == "worker" and role_tier("synthesizer") == "orchestrator" and role_short("researcher") == "research" and role_short("synthesizer") == "synth"
         assert default_model("researcher", "balanced", "claude") == default_model("worker", "balanced", "claude")
+        run("set", "kind=build", "strategy=adversarial", "models=expander:expander-model")   # the expander is drawn by name, not as a nested role
+        pl = run("plan")
+        assert "expander · expander-model · reshapes neither side proposed" in pl and "nested/delegated" not in pl, pl
         run("set", "kind=build", "strategy=hierarchical", "tools=tests: bun test")
         pl = run("plan")
         assert "sub-orchestrator · X lane" in pl and "parallel waves" in pl and "integrator · " in pl and "tools   tests: bun test" in pl, pl

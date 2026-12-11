@@ -140,6 +140,15 @@ its findings and nothing more|references/shared-review-gates.md,references/strat
 --prep auto|SKILL.md,references/shared-prepare.md
 manual-only|references/shared-prepare.md,references/shared-research.md,references/shared-contracts.md,references/shared-token-economy.md
 capabilities.md|references/shared-prepare.md,references/shared-research.md,references/shared-contracts.md,references/shared-token-economy.md,references/triage.md
+Vision playback|references/shared-prepare.md,references/shared-research.md,references/triage.md
+need-mining|SKILL.md,references/shared-research.md,references/prompt-researcher.md,references/triage.md
+capability-matrix|SKILL.md,references/shared-research.md,references/prompt-researcher.md,references/triage.md
+adjacent-segments|SKILL.md,references/shared-research.md,references/prompt-researcher.md,references/triage.md
+EXPAND pass|SKILL.md,references/shared-research.md,references/prompt-researcher.md,references/prompt-verifier.md,references/triage.md
+a refuted claim is not a refuted idea|references/shared-research.md,references/prompt-researcher.md,references/prompt-verifier.md
+a data point|references/shared-research.md,references/prompt-researcher.md,references/prompt-planner-debate.md
+strongest reshape|references/shared-research.md,references/prompt-researcher.md,references/strategy-adversarial.md,references/prompt-planner-debate.md
+expander|references/strategy-adversarial.md,references/prompt-planner-debate.md,references/shared-flight-plan.md,references/triage.md,scripts/board
 '
 while IFS='|' read -r pattern homes; do
   [ -n "$pattern" ] || continue

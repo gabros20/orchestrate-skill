@@ -506,7 +506,9 @@ npx skills add gabros20/orchestrate-skill -g
       <div class="use">When your request is not a spec yet, it interviews you in rounds: every open
       decision it can ask now, numbered, each with a recommended answer you accept with "yes". Facts
       it looks up itself; decisions stay yours, and nobody else can overwrite them. The technique is
-      Matt Pocock's <a href="https://github.com/mattpocock/skills">grilling</a>.</div></div>
+      Matt Pocock's <a href="https://github.com/mattpocock/skills">grilling</a>. Asking whether an
+      idea is worth building? Round one plays the whole idea back — who it is for, when they need
+      it, what it combines — and asks "is this the whole thing?" before any lane starts. <a href="#idea-eval" style="white-space:nowrap">Judging&nbsp;an&nbsp;idea&nbsp;↓</a></div></div>
     <div class="card"><div class="top"><h3>scout &amp; set up<em>only when undecided</em></h3></div>
       <div class="use">No toolchain yet? A small research run compares candidates on X, GitHub, the
       web and package registries — a track record beats hype, and the faster tool wins a tie. The
@@ -537,6 +539,7 @@ npx skills add gabros20/orchestrate-skill -g
     <tr><td class="ask"><b>a build</b> in one area</td><td><b>parallel</b> — every task that doesn't need another's code starts at once; the rest start the moment theirs is merged</td></tr>
     <tr><td class="ask"><b>a true chain</b></td><td><b>staged</b> — one task after another, each gated</td></tr>
     <tr><td class="ask"><b>a research question</b></td><td><b>parallel</b> source lanes → synthesis → fact-check (<a href="#research">research ↓</a>)</td></tr>
+    <tr><td class="ask"><b>a product idea</b></td><td>the idea played back first, then <b>parallel</b> lanes on needs, rivals and other users → synthesis → fact-check paired with an expand pass (<a href="#idea-eval">judging an idea ↓</a>)</td></tr>
     <tr><td class="ask"><b>a bug</b></td><td>solo when the cause is known · a <b>team</b> that debates hypotheses when it isn't · a <b>loop</b> to green</td></tr>
     <tr><td class="ask"><b>a review</b></td><td><b>parallel</b> lenses — security, performance, architecture — votes counted</td></tr>
   </table></div>
@@ -589,7 +592,7 @@ npx skills add gabros20/orchestrate-skill -g
 
     <div class="card"><div class="top"><h3>adversarial</h3>
       <svg width="88" height="40" viewBox="0 0 88 40" aria-label="debate"><circle class="n2" cx="16" cy="14" r="6"/><circle class="n" cx="60" cy="14" r="6"/><path d="M24 11 h28 m0 0 l-4 -3 m4 3 l-4 3" fill="none" class="e"/><path d="M52 18 h-28 m0 0 l4 -3 m-4 3 l4 3" fill="none" class="e"/><line class="e2" x1="38" y1="24" x2="38" y2="32"/><circle class="n" cx="38" cy="35" r="3.5"/></svg></div>
-      <div class="use"><b>Use it when</b> a wrong plan costs far more than arguing about it — architecture, migrations, security. <b>It works by</b> having a different-lineage model attack the plan until consensus, before any code exists.</div></div>
+      <div class="use"><b>Use it when</b> a wrong plan costs far more than arguing about it — architecture, migrations, security. <b>It works by</b> having a different-lineage model attack the plan until consensus, before any code exists. An <b>expander</b> sits beside the attacker and proposes the shapes neither side considered — another user, another job, a constraint turned around; the plan answers each one with evidence, as it answers each attack. On a product idea the expander is mandatory: a verdict to stop stands only once its strongest reshape failed too.</div></div>
 
     <div class="card"><div class="top"><h3>xcli</h3>
       <svg width="88" height="40" viewBox="0 0 88 40" aria-label="external engines"><circle class="n2" cx="12" cy="20" r="5"/><line class="e" x1="18" y1="17" x2="34" y2="9"/><line class="e" x1="18" y1="20" x2="34" y2="20"/><line class="e" x1="18" y1="23" x2="34" y2="31"/><rect x="36" y="3" width="20" height="12" rx="2" fill="none" class="e"/><rect x="36" y="14" width="20" height="12" rx="2" fill="none" class="e2"/><rect x="36" y="25" width="20" height="12" rx="2" fill="none" class="e"/><text x="40" y="12" font-size="7" fill="var(--muted)" font-family="monospace">cdx</text><text x="40" y="23" font-size="7" fill="var(--accent)" font-family="monospace">cld</text><text x="40" y="34" font-size="7" fill="var(--muted)" font-family="monospace">grk</text></svg></div>
@@ -617,6 +620,20 @@ npx skills add gabros20/orchestrate-skill -g
     <li><b><svg class="lu" aria-hidden="true"><use href="#lu-shield-check"/></svg>refuted before it ships</b>A synthesizer writes the report; a fresh fact-check tries to break every load-bearing claim first.</li>
   </ul>
   <p class="pcap">A lane whose tool is missing gets it proposed with the install command — never installed unasked. The same shape serves market research, content and video work: the lanes come from the question and from what is on your machine.</p>
+  <p id="idea-eval" style="margin:28px 0 0"><b>Judging an idea.</b> "Is this worth building?" goes wrong one way above
+  all: the idea gets flattened to the nearest product that already exists, one free tool covers that
+  slice, and the verdict is "keep it personal". So the idea is played back to you first and your own
+  words go into every lane's brief, and three lanes join the source lanes:</p>
+  <div class="tblwrap"><table>
+    <tr><th>lane</th><th>what it finds</th><th>what it writes</th></tr>
+    <tr><td class="dim">need-mining</td><td>what people ask for in their own words — forums, rivals' 1–3★ reviews and issue trackers, people paying for workarounds</td><td>quotes verbatim, with source and date</td></tr>
+    <tr><td class="dim">capability-matrix</td><td>what exists, capability by capability — rivals' docs, pricing, changelogs</td><td>a rival × capability table and the combinations nobody covers</td></tr>
+    <tr><td class="dim">adjacent-segments</td><td>who else has the job, including the people who go without today</td><td>each segment's job, its constraint, the evidence</td></tr>
+  </table></div>
+  <ul class="rules acc">
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-split"/></svg>expanded, not just refuted</b>Every fact-check gets a paired expand pass: a fresh researcher reads the same report for what each finding opens — the gap a rival leaves, the users it fails, the reshape the evidence points at.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-search-check"/></svg>a rival is a data point</b>A rival found goes in the table with what it misses and whom it fails. A refuted claim is not a refuted idea: no "don't build" verdict unless the strongest reshape fails too.</li>
+  </ul>
 </section>
 
 <section id="gates">
@@ -942,7 +959,7 @@ git clone https://github.com/gabros20/orchestrate-skill.git &amp;&amp; cd orches
 ├─ raw/                        <span class="d">redirected command output — dumps never enter context</span>
 ├─ toolbox.md                  <span class="d">probed orientation recipes — read, don't re-probe</span>
 ├─ capabilities.md             <span class="d">your machine's skills and CLIs, free or paid, and what's missing</span>
-├─ research/                   <span class="d">one lane file per source, the report, the fact-check</span>
+├─ research/                   <span class="d">one lane file per source, the report, the fact-check (+ expand)</span>
 ├─ journal.jsonl · board       <span class="d">the run's hash-chained spine + its views (checks, lanes, mail, receipts) — open a pane, run <span class="mono">board</span></span>
 └─ progress.md                 <span class="d">THE LEDGER — resume trusts this + git log, not memory</span></div>
       <p>Layout details: <a href="https://github.com/gabros20/orchestrate-skill/blob/main/docs/usage.md">docs/usage.md</a>.</p>

@@ -52,6 +52,12 @@ Estimate total context the work needs (files to read + plan + expected diffs).
 
 Unsure between two kinds → it is usually two runs: research first, then build on what it found.
 
+An idea evaluation ("is this worth building", "should I sell this", "who else could use it") is
+`research`: Prepare's Vision playback first, then the need-mining, capability-matrix and
+adjacent-segments lanes beside the source lanes, and an EXPAND pass paired with the fact-check
+(`shared-research.md`, Idea evaluation). An adversarial debate on the idea adds the expander
+(`strategy-adversarial.md`).
+
 ## Step 2 — measure the shape (build plans)
 
 | Signal | How to read it |

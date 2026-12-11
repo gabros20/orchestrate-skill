@@ -2,7 +2,7 @@
 # release <version> [--dry-run] — the whole release chain, refusing at the first thing that is not true.
 # Gates: clean tree on a feature branch · check-sync green (VERSION, board, plugin.json, CHANGELOG, MIGRATIONS agree) ·
 # CHANGELOG has the entry · plugin.json and VERSION match ·
-# tag absent (local and origin). Then: push → PR → merge → main → tag → GitHub Release → install everywhere.
+# tag absent (local and origin). Then: push → PR → CI checks green → merge → main → tag → GitHub Release → install everywhere.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
@@ -36,6 +36,13 @@ git push -u origin "$branch"
 if ! gh pr view "$branch" >/dev/null 2>&1; then
   gh pr create --base main --head "$branch" --title "$title" --body "$notes"
 fi
+# CI gates the merge: wait for the check-sync workflow to register on the PR (up to 2 min; other checks such as
+# Vercel can register first), then watch every check to the end; any failure stops here.
+echo "release: waiting for the PR's checks (CI) before merging"
+has_ci() { gh pr checks "$branch" --json name -q '.[].name' 2>/dev/null | grep -qx 'check-sync'; }
+for _ in $(seq 24); do has_ci && break; sleep 5; done
+has_ci || fail "the check-sync check never registered on the PR after 2 min — not merging"
+gh pr checks "$branch" --watch --fail-fast --interval 15 || fail "CI failed on the PR — fix it, push, and rerun scripts/release $v (nothing merged or tagged)"
 gh pr merge "$branch" --merge
 git checkout main
 git pull -q --ff-only origin main

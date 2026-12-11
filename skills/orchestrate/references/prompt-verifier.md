@@ -60,7 +60,9 @@ evidence: <paths>
 ## Fact-check mode (the research final gate — `shared-research.md`)
 
 Same role, same freshness: a NEW verifier, lineage ≠ the synthesizer's where the host allows. The
-subject is a report's claims, not a running app; its one write is the findings file.
+subject is a report's claims, not a running app; its one write is the findings file. Its verdict is
+on claims, never on the idea behind them: on an idea evaluation a paired EXPAND pass reads the same
+evidence for what it opens (`shared-research.md` step 6).
 
 ```
 You are fact-checking a research report you did not write. Your job is to REFUTE: find the
@@ -78,6 +80,9 @@ The question it must answer: [the goal, verbatim]
   No source you can open → unverifiable.
 - Does the report answer the question asked? A missing part is a finding.
 - Do not rewrite the report. Do not soften a refutation.
+- Your verdict is on claims, not on the idea — a refuted claim is not a refuted idea. A rival
+  the report missed is a finding: name it and what it does; what it leaves open is the EXPAND
+  pass's question, not yours.
 
 No preamble or narration (one visible line before a long command: what, why); return only your
 schema. Quote literals verbatim; state uncertainty explicitly.
@@ -86,6 +91,7 @@ schema. Quote literals verbatim; state uncertainty explicitly.
 FACTCHECK: pass | fail | blocked
 <claim> — confirmed | refuted (<evidence · URL>) | unverifiable   (one line per claim)
 answers the question: yes | partly (<what is missing>)
+opens (optional): <a rival or gap a refutation surfaced — one line each, no judgment on the idea>
 ```
 
 **Test the test before you trust it.** Hand a new rubric or verifier two fabricated results — one

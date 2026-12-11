@@ -68,6 +68,13 @@ every strategy uses (`strategy-adversarial.md` and `strategy-advisor.md` point h
    that answers its own decision questions, or starts building when the questions run out, has
    broken the interview.
 
+**Idea questions open with a Vision playback** ("is this worth building", "should I sell this"):
+round 1 restates the idea as capabilities × users × moments × the combination that makes it
+different, and asks "is this the whole thing?" — no lane is briefed before the yes. Keep the
+founder's words as `## Vision (verbatim)` in run.md's prose (`board decide D-vision "…" --owner
+user`); every research brief carries them (`shared-research.md`). Steering rounds on new findings
+are new questions, not re-asks.
+
 Record every answer: `board decide D-n "…" --why "…" --owner user`. A goal the interview sharpened is
 re-set with the user's confirmation (`board set goal="…"`) — that is the goal the final gate judges.
 Rounds are plain text in this format; a structured ask-user tool (Claude Code's takes four questions

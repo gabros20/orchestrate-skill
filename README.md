@@ -50,7 +50,9 @@ the shape — **concurrency is the default; sequence is a finding**: a **build**
 across domains (a lead per domain running its own parallel waves, reviews and merges), parallel
 waves inside one domain, and staged only for a true chain; **research** runs as parallel source
 lanes ([shared-research.md](skills/orchestrate/references/shared-research.md)) with synthesis and a
-fact-check; **fix**, **review**, **content** and **ops** have their own defaults
+fact-check — and when it judges a product idea, it plays the vision back first, adds need-mining,
+capability-matrix and adjacent-segments lanes, and pairs the fact-check with an EXPAND pass, so no
+"don't build" verdict lands before the idea's strongest reshape was tested; **fix**, **review**, **content** and **ops** have their own defaults
 ([triage.md](skills/orchestrate/references/triage.md)). The gates never change with the shape.
 When several tasks rest on something nobody has run in this stack — a library's real behavior, a
 protocol, a performance budget — the first wave carries one thin proof task, and the tasks resting
@@ -65,7 +67,7 @@ on it wait for it: a broken assumption costs one task, not a wave.
 | **workflow** | Large repeated fan-out should be held by a deterministic script |
 | **loop** | Work repeats until a verifiable goal or scheduled condition is met |
 | **advisor** | Expensive reasoning should be separated from cheaper execution |
-| **adversarial** | A high-stakes plan needs independent challenge before execution |
+| **adversarial** | A high-stakes plan needs independent challenge before execution (an expander adds the reshapes neither side proposed) |
 | **xcli** | External coding CLIs (Codex, Grok, Cursor, agy, opencode, Hermes, Kimi, Pi) act as workers, peers, or second opinions |
 
 Strategies are presets over `topology`, `planning`, `review`, `engine`, `models`, `isolation`,

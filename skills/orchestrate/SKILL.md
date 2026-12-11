@@ -80,7 +80,7 @@ Strategies compose through dimension overrides: `strategy=staged engine=codex`,
 | Condition | Read | Contribution |
 |---|---|---|
 | Every run, before triage | [Prepare](references/shared-prepare.md) | Clarify rounds, tool inventory, install proposals, scout, Task 0 |
-| Research tasks and Prepare's scout | [Research](references/shared-research.md) | Source lanes, query rounds, provenance, synthesis, fact-check |
+| Research tasks and Prepare's scout | [Research](references/shared-research.md) | Source lanes, query rounds, provenance, synthesis, fact-check; ideas add need-mining, capability-matrix, adjacent-segments, EXPAND pass |
 | Any non-reference host or uncertain primitive | [Hosts](references/shared-hosts.md) | Host detection, primitive binding, and honest degradation |
 | Before the first multi-agent dispatch | [Flight plan](references/shared-flight-plan.md) | Rendered topology plan, approval gate, and tweak loop |
 | Every dispatched task | [Contracts](references/shared-contracts.md) | Brief, status, report, findings, and workspace schemas |

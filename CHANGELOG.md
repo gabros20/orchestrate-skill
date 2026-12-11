@@ -11,6 +11,33 @@ The release procedure synchronizes `.codex-plugin/plugin.json`, `skills/orchestr
 board's `VERSION` and `MIGRATIONS` line, this changelog, git tag `v<version>`, and the matching GitHub
 Release (`scripts/bump`, then `scripts/release`). Runtime `SKILL.md` contains no version metadata.
 
+## [1.40.0] — 2026-12-11
+
+### Added
+
+- **Idea evaluation: diverge before the verdict** (`shared-research.md`, `prompt-researcher.md`,
+  `prompt-verifier.md`, `shared-prepare.md`, `triage.md`). Field run: a "worth building?" research run
+  flattened the founder's idea to its nearest commodity, found one free tool covering that slice, and
+  concluded "keep personal"; a later fact-check's missing rivals were read as evidence against the idea.
+  - **Vision playback** opens Prepare's clarify on an idea question: capabilities × users × moments ×
+    the combination, "is this the whole thing?", and the founder's words kept verbatim in run.md and
+    carried verbatim in every lane brief.
+  - Three lane types join the source lanes: **need-mining** (people's own words, with source and
+    date), **capability-matrix** (rival × capability, the uncovered combinations), **adjacent-segments**
+    (who else has the job).
+  - **Every REFUTE pass gets a paired EXPAND pass**: a fresh researcher reads the report, lane files
+    and `factcheck.md` for what they open and writes `research/expand.md`; the synthesizer folds both.
+    A refuted claim is not a refuted idea; a rival found is a data point, not a verdict; no
+    don't-build or keep-personal verdict unless the strongest reshape fails too.
+- **Expander** role in adversarial planning (`strategy-adversarial.md`, `prompt-planner-debate.md`):
+  proposes the reshapes neither planner nor counter considered; mandatory on a product-idea debate,
+  weighed in every revision.
+- Board: the research flight plan draws an `expand pass` task as its own node (not a lane), and the
+  adversarial plan draws an `expander` named in `models=`; `check-sync` registers the new replicated
+  rules; activation, traversal and output fixtures cover them.
+- Bench: decision replay `idea-vision-playback` (covers `idea-evaluation-diverges`: a Vision playback
+  round before any dispatch or verdict) and ledger entry `E-2026-12-11-a`.
+
 ## [1.39.0] — 2026-12-01
 
 ### Changed

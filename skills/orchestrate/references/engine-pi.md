@@ -23,7 +23,7 @@ cd /path/to/repo && pi -p -nc --no-session --model <provider>/<model> --thinking
 pi --session <path|id> -p "<nudge>"           # resume by id (-c = most recent); --fork branches
 ```
 - Provider-agnostic — it brings NO lineage of its own (`--model <provider/id>`, `sonnet:high`
-  shorthand, `--list-models`); now also reaches `gpt-6-astra` via a Codex subscription. Effort is
+  shorthand, `--list-models`); now also reaches `gpt-6.2-astra` via a Codex subscription (`gpt-6-astra` is previous generation). Effort is
   a first-class flag: `--thinking off|minimal|low|medium|high|xhigh|max`.
 - `--mode json` emits JSONL (session header first; the authoritative message arrives in
   `message_end`); `--mode rpc` is a JSON-RPC surface.

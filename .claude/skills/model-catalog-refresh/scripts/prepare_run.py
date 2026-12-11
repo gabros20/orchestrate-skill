@@ -77,11 +77,14 @@ def main() -> int:
     ap.add_argument("--routers", action="store_true")
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--since", default="", help="evidence window start (default: 60 days before --date)")
+    ap.add_argument("--tag", default="", help="suffix for a second refresh on the same date (refresh-DATE-TAG)")
     a = ap.parse_args()
     lanes = list(LANES[a.trigger]) + ([8] if a.other_labs and 8 not in LANES[a.trigger] else []) + ([6] if a.routers else [])
     lanes = sorted(set(lanes))
     since = a.since or (dt.date.fromisoformat(a.date) - dt.timedelta(days=60)).isoformat()
-    out_dir = REPO / f"docs/research/model-selection/refresh-{a.date}"
+    out_dir = REPO / f"docs/research/model-selection/refresh-{a.date}{'-' + a.tag if a.tag else ''}"
+    if a.stage == "plan" and (out_dir / "PLAN.md").exists():
+        raise SystemExit(f"prepare_run: {out_dir.relative_to(REPO)} already holds a run — pass --tag to start another")
     rel = out_dir.relative_to(REPO)
     spec = parse_lanes()
     if a.stage == "plan":

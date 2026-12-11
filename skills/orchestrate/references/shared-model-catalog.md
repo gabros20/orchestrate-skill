@@ -18,9 +18,9 @@ Produces:
 
 - How to pick · Role table · Harness matrix · Effort · Thin evidence · Keeping it current
 
-As of **2026-12-01** (Google / Antigravity refresh: `docs/research/model-selection/refresh-2026-12-01/`;
-non-Google rows last re-checked 2026-10-13 — Fable 5.2 and GPT-6.2 have shipped since, a sweep is due).
-Full evidence, grades and 90+ sources: `docs/research/model-selection/` in the skill repo. Grades: [V]
+As of **2026-12-01**: Google / Antigravity rows from `docs/research/model-selection/refresh-2026-12-01/`, every
+other row from the same-day sweep `docs/research/model-selection/refresh-2026-12-01-sweep/` (decisions in its
+`SYNTHESIS.md`). Full evidence, grades and sources: `docs/research/model-selection/` in the skill repo. Grades: [V]
 vendor · [B] independent benchmark · [P] practitioner · [L] local probe.
 
 ## How to pick
@@ -40,71 +40,81 @@ vendor · [B] independent benchmark · [P] practitioner · [L] local probe.
 
 ## Role table
 
-Cross-harness column = `harness · model · effort`. Claude-only = alias @ effort.
+Cross-harness column = `harness · model · effort`. Claude-only = alias @ effort. Scores: AA II v5.0.2 (`II`) and
+CAI v2.1 (`CAI`), $ per task.
 
 | Role | Posture | Cross-harness | Claude-only | Evidence |
 |---|---|---|---|---|
-| architect (rare, fresh context) | frontier | claude · opus-5-5 · max; 2nd opinion codex · gpt-6-astra · xhigh | opus @max | AA II top 58 at max [B]; Astra TB4 58.2, ARC-AGI-2 95 [B] |
-| | balanced | claude · opus-5-5 · xhigh | opus @xhigh | AA 56 at $3.46 [B] |
-| | economy | codex · gpt-6.1-sol · xhigh | opus @high | AA 51 at $0.39 [B] |
-| orchestrator / planner (interactive) | frontier | claude · opus-5-5 · xhigh | opus @xhigh | default seat [P]; Fable 5.1 as architect/advisor over Opus workers on Reddit (3 threads, 2 bot-summarised); on X only as advisor, mostly templated posts [P] |
-| | balanced | claude · opus-5-5 · high | opus @high | Anthropic knee: 54 at $1.82 [B] |
-| | economy | codex · gpt-6.1-sol · high | opus @medium | 50 at $0.32 [B] |
-| long-horizon worker (hours, clear spec) | frontier | claude · opus-5-5 · xhigh, or codex · gpt-6-astra · xhigh; or agy · gemini-4-neon · xhigh where the plan has it (Pro/Ultra) | opus @xhigh | FrontierSWE Astra 65.5 / Opus 5.5 62.3 [B]; tbench.ai TB4.0 Opus 5.5 64.8 (#1), Astra 58.2 [B]. Neon (12-01): CAI v2.1 58.6 at $6.86, #1, vs Opus 5.5 max 58.2 at $12.61 and Fable 5.2 high 58.2 at $7.51 — within noise at ~0.55× Opus [B]; "Opus-class, faster, verbose", stops early on under-specified work — give it a full spec [P, X + Reddit/HN] |
-| | balanced | codex · gpt-6.1-sol · xhigh | opus @high | Coding Agent Index 63 at $1.04/task vs 66 at $13.0 [B]; Sol medium (61.4 at $0.70) is within noise — xhigh kept because a failed hours-long run costs more than the 1.5× premium (judgment) |
-| | economy | codex · gpt-6.1-sol · medium | opus @medium | CAI Sol medium 61.4 at $0.70 ≥ high 60.1 at $0.89 [B] |
-| standard worker | frontier | claude · opus-5-5 · high | opus @high | |
-| | balanced | codex · gpt-6.1-sol · medium | opus @medium | CAI Sol medium 61.4 at $0.70; high 60.1 and xhigh 62.9 within noise at 1.3–1.5× (Codex default `low`: 57.2) [B]; Opus 5.5 low ≈ Sonnet 5.5 medium on AA II (42 vs 41), Sonnet medium now the cheaper ($0.48 vs $0.55) [B] |
-| | economy | opencode · mimo-v2.6-pro · high, or deepseek-v4.1-flash · max | opus @low | AA 46 at $0.13 / 39 at $0.27 [B]; DeepSeek: stub secrets only — it used or tried to use an exposed key in two benchmarks [B, P] |
-| cheap / mechanical worker | frontier | codex · gpt-6.1-sol · medium | opus @low | |
-| | balanced | codex · gpt-6-luna · max | opus @low | Luna max 38 at $0.07 [B]; Haiku 5.5 xhigh ties Opus low — AA II 41.2 vs 42.3 at 0.22× the cost [B], CursorBench +0.6 at 0.48× [V] — but 79 s vs 12 s to first token; practitioner wins n≈1 [P] |
-| | economy | codex · gpt-6-luna · high (max for code: VulcanBench 2/23 passes at high vs 12/23 at max [B, community-run]) | haiku @medium | Haiku 5.5: vendor default; AA 34.5 at $0.05, CAI 33.6 at $0.23 [V, B]; high for instruction-heavy edits, xhigh opt-in for offline code batches (CAI 41.4 at $0.61, 26 min/task) [B]; prompts < 100K [V]; Reddit + X tests [P] |
-| grinder / bug hunt | frontier | claude · sonnet-5-5 · max | sonnet @max | CAI 68 at $14.2/task [B]; Bug Hunt Bench max 51.3 (#1), xhigh 36 [B, community-run] |
-| | balanced | codex · gpt-6.1-sol · xhigh | opus @xhigh | CAI Sol xhigh 62.9 at $1.04 vs Opus 5.5 max 66.0 at $13.04 [B]; corroborated by Bug Hunt Bench 42.7 at $4.35 vs Opus xhigh 36 at $34.98 (different judges per arm; Sol 99 vs 42 min) [B, community-run]. Claude-only: Opus xhigh ties Sonnet xhigh there at about equal cost and leads it on AA II (56 vs 52) [B] |
-| reviewer (lineage ≠ implementer) | frontier | claude · fable-5-1 · high, or codex · gpt-6-astra · high | fable @high | Opus 5.5 matched Fable on two real PRs at ~⅓ the price [P, X, n=2] |
-| | balanced | codex · gpt-6.1-sol · high (Claude implementer) / claude · opus-5-5 · high (Codex implementer) | opus @high | GPT-6 Sol "best adversarial reviewer" [P, n=1]; 6.1: one controlled practitioner test (24 tasks, tool author) [P] |
+| architect (rare, fresh context) | frontier | claude · fable-5-2 · high; 2nd opinion codex · gpt-6.2-astra · xhigh | fable @high | II v5 Fable 5.2 high 61.9 ($9.08) vs Opus 5.5 max 59.1 ($10.04); Fable max regresses in agent loops (CAI 55.7 vs 58.5 xhigh); HLE-D 73.8 vs 67.9 [B] |
+| | balanced | codex · gpt-6.2-astra · high | opus @xhigh | II v5 Astra high 60.3 ($2.07) vs Opus xhigh 57.5 ($6.05) [B] |
+| | economy | codex · gpt-6.2-sol · xhigh | opus @high | II v5 55.6 ($0.65) [B] |
+| orchestrator / planner (interactive) | frontier | claude · opus-5-5 · xhigh | opus @xhigh | default seat [P]; II v5 57.5 ($6.05) [B]; practitioners put Fable 5.2 as architect/advisor over Opus workers [P] |
+| | balanced | claude · opus-5-5 · high | opus @high | II v5 51.8 ($3.46); xhigh is +5.7 for 1.7× [B]. Astra high leads (60.3 at $2.07) [B]; the Opus seat rests on practitioner judgment for interactive planning [P] |
+| | economy | codex · gpt-6.2-sol · high | opus @medium | II v5 54.8 ($0.56) [B] |
+| long-horizon worker (hours, clear spec) | frontier | claude · fable-5-2 · high, or codex · gpt-6.2-astra · xhigh; or agy · gemini-4-neon · xhigh where the plan has it (Pro/Ultra) | fable @high | CAI v2.1 Fable 5.2 high 58.2 ($7.51) = Opus 5.5 max 58.2 ($12.61); Opus xhigh has no CAI row; Astra xhigh 53.1 ($3.20) [B]. Neon xhigh 58.6 ($6.86), within noise of Fable at ~0.9× its cost; "Opus-class, faster, verbose", stops early on under-specified work — give it a full spec [B; P, X + Reddit/HN] |
+| | balanced | codex · gpt-6.2-sol · xhigh | opus @high | CAI v2.1 49.8 ($0.90); max regresses (48.6) [B] |
+| | economy | codex · gpt-6.2-sol · medium | opus @medium | CAI v2.1 45.4 ($0.57) [B] |
+| standard worker | frontier | claude · opus-5-5 · high | opus @high | GPT-6.2 leads on II v5 (Astra medium 57.0 at $1.62 vs Opus high 51.8 at $3.46 [B]); Opus kept on practitioner judgment: better design/scope instinct, GPT-6.2 over-engineers or stops early [P, consensus]; Opus has no CAI row below max |
+| | balanced | codex · gpt-6.2-sol · medium | opus @medium | II v5 52.4 ($0.41); Codex default `low` is 40.6 — pass effort [B, L] |
+| | economy | opencode · glm-5.3-flash · max, or deepseek-v4.1-flash · max | opus @low | CAI v2.1 GLM-5.3-Flash 38.5 ($0.60, OpenCode) / DeepSeek 36.8 ($0.32, DeepSeek harness only) [B]; DeepSeek: stub secrets only — it used or tried to use an exposed key in two benchmarks [B, P] |
+| cheap / mechanical worker | frontier | codex · gpt-6.2-sol · medium | opus @low | II v5 52.4 ($0.41) [B] |
+| | balanced | codex · gpt-6.2-sol · low | opus @low | II v5 Sol low 40.6 ($0.18) vs Luna max 27.9 ($0.15): Luna dominated [B] |
+| | economy | codex · gpt-6.2-sol · low | haiku @medium | as above; Haiku 5.5 medium II v5 24.6 ($0.09), xhigh 34.6 ($0.25) for offline code batches; prompts < 100K [V, B] |
+| grinder / bug hunt | frontier | codex · gpt-6.2-astra · max | fable @high | Bug Hunt Bench max: Astra 6.2 62.7 ($28), Fable 5.2 58.0 ($140), Sol 6.2 54.7 ($7), Sonnet 5.5 51.3 ($154) [B, community-run]; CAI v2.1 Fable 5.2 high 58.2 ($7.51) > Sonnet max 56.3 ($11.40) [B]. Astra's 4.7-pt lead over Fable is inside Bug Hunt's 9-pt run spread, its OpenAI arms are judged by Grok, and CAI ranks Fable high above Astra max (58.2 vs 53.5): Astra wins on cost |
+| | balanced | codex · gpt-6.2-sol · xhigh | opus @xhigh | CAI v2.1 49.8 ($0.90) [B]; Claude-only: Opus xhigh II v5 57.5 vs Sonnet xhigh 49.9 [B] |
+| reviewer (lineage ≠ implementer) | frontier | claude · fable-5-2 · high, or codex · gpt-6.2-astra · xhigh | fable @high | OpenAI lists xhigh for code review [V]; Fable 5.2 as reviewer [P] |
+| | balanced | codex · gpt-6.2-sol · high (Claude implementer) / claude · opus-5-5 · high (Codex implementer) | opus @high | II v5 Sol high 54.8 ($0.56) [B]; 6.2 reported lazy, stops early — always a fresh context [P] |
 | | economy | same split @ medium | opus @medium | open models catch 1/4–1/2 of Fable/Opus findings [P] |
-| vision / computer use | any | claude · opus-5-5 · high; codex · gpt-6-astra · high as second run | opus @high | **conflict**: vendor OSWorld 2.1 Opus 5.5 81.8 vs practitioners' Astra [V, P]; independent vision: MMMU-Pro Opus 5.5 87.7 ≈ Astra 86.9, LMArena Vision Sol 1294 ≈ Opus 1293 [B] |
-| long-context reader (≥300K) | any | claude · opus-5-5 · high (1M, flat price) | opus @high | GPT-6 bills 2× input >272K; Codex exposes 272K (872K max) [V, L] |
-| peer (other lineage) | any | codex · gpt-6.1-sol · high; kimi · k3 · max; agy · gemini-4-hydrogen · high (every Antigravity plan) or gemini-4-neon · high (Pro/Ultra) | — | Hydrogen AA II v5 51.0 at $1.87, Neon high 59.8 at $3.74 [B]; Claude models served through agy are NOT a Gemini vote [V]; Gemini self-review in the same context is over-optimistic — fresh context [P]; Neon runs off-plan via opencode · opencode/gemini-4-neon · high (CAI measured agy only) |
+| vision / computer use | any | claude · opus-5-5 · high; codex · gpt-6.2-astra · high as second run; codex · gpt-6.1-terra · high as the cheap vision/CU option | opus @high | vendor OSWorld 2.1 Opus 5.5 81.8 [V]; Terra positioned for "visual understanding and computer use", MMMU-Pro 0.847 at max, AutomationBench flat across effort [V, B]; no independent CU number for 6.2 / Terra / Fable 5.2 |
+| long-context reader (≥300K) | any | claude · opus-5-5 · high (1M, flat price) | opus @high | GPT-6.2 bills 2× input / 1.5× output above 272K; Codex exposes Astra 272K, Sol 500K [V, L] |
+| peer (other lineage) | any | codex · gpt-6.2-sol · high; kimi · kimi-code/k3.1-pro · max (managed plan; else opencode `opencode-go/kimi-k3.1-pro`); agy · gemini-4-hydrogen · high (every Antigravity plan) or gemini-4-neon · high (Pro/Ultra) | — | K3.1 Pro CAI v2.1 48.6 ($2.94, Kimi Code CLI) [B]; Hydrogen II v5 51.0 at $1.87, Neon high 59.8 at $3.74 [B]; Claude models served through agy are NOT a Gemini vote [V]; Gemini self-review in the same context is over-optimistic — fresh context [P]; Neon runs off-plan via opencode · opencode/gemini-4-neon · high (CAI measured agy only) |
 
-Not placed: Grok 4.7 as a worker (AA 46 at $2.73, dominated [B]); Haiku 4.5 (legacy, AA 17 [B]); Haiku
-5.5 for hard or long-horizon coding, research, review or architecture [B, P]; Qwen3.8 Max (worst
-cost/quality [B]); Codex `ultra` and Claude `ultracode` (fan out — refused on lanes); Gemini 4 Carbon
-(CAI v2.1 55.5 at $9.75, price basis unstated by AA — treat ±2×; $4 / $20 since 12-01 — Neon beats it on II, CAI and Vals
-[B, V]); Gemini 4 Argon (CAI v2.1 45.5 at $9.46, dominated [B]); Gemini 3.x Flash and 3.1 Pro (TB 4.1 18.2 for 3.8 Flash;
-superseded by Hydrogen; Enterprise-only in agy [B, V]); Hydrogen as a cheap worker (CAI v2.1 52.3 at $4.45 vs Codex
-GPT-6.2 Sol xhigh 49.8 at $0.90 [B]). Watch: Antigravity Orchestrator (`gemini-pro-orchestrator-neon`: Neon plans,
-Hydrogen executes; effort not adjustable; vendor-only evidence [V]) and Muse Wonder / Wonder Full (AA 52 / 56, CAI
-63.5 / 68.0 [B]; day-1 reports, re-check after 7 days).
+Not placed: Grok 4.7 (II v5 35.4 xhigh at $7.77; CAI 41.6 at $15.35 in Grok Build; no positive HN coding report, one Reddit dissent [B,
+P]); Muse Wonder (II v5 43.7 max at $6.95, CAI 44.5 at $7.59; preview, $4 / $20) and Wonder Full (II 49.9, CAI 54.5,
+subscription-only, no price) [B, V]; Qwen4 Max (II v5 42.8, no CAI row [B]); MiniMax M3 (TB 7.6% [B]); GLM-5.4 (no
+API [V]); GLM-5.3 full (CAI 40.1 at $5.41 — Flash scores 38.5 at $0.60 [B]); Composer 2.5 (vendor-only evidence,
+plan-gated, not on this account [V, L]); MiMo-V2.6-Pro (II v5 29.9, no CAI row — dropped from the economy pick [B]);
+GPT-6.1 Terra as a worker (CAI 48.6 at $1.53 and 105 steps vs Sol xhigh 49.8 at $0.90 and 43 steps [B]); GPT-6 Luna
+(II v5 27.9 max, dominated by Sol low 40.6 at $0.18 [B]); Haiku 4.5 (legacy, still Active [V]); Haiku 5.5 for hard
+or long-horizon coding, research, review or architecture [B, P]; Codex `ultra` and Claude `ultracode` (fan out —
+refused on lanes); Gemini 4 Carbon (CAI v2.1 55.5 at $9.75, price basis unstated by AA — treat ±2×; $4 / $20 since
+12-01 — Neon beats it on II, CAI and Vals [B, V]); Gemini 4 Argon (CAI v2.1 45.5 at $9.46, dominated [B]); Gemini
+3.x Flash and 3.1 Pro (TB 4.1 18.2 for 3.8 Flash; superseded by Hydrogen; Enterprise-only in agy [B, V]); Hydrogen
+as a cheap worker (CAI v2.1 52.3 at $4.45 vs Codex GPT-6.2 Sol xhigh 49.8 at $0.90 [B]). Watch: Muse Ember
+(`muse-ember-1.0`, $0.10 / $0.50; CAI v2.1 39.7 at $0.22 in Muse Code only, II v5 36.1; needs a Meta login, not
+runnable here [B, V, L]; Muse's `-contributor` ids (e.g. `muse-spark-1.3-contributor`) are discounted because Meta trains on the prompts — avoid them) and Antigravity Orchestrator
+(`gemini-pro-orchestrator-neon`: Neon plans, Hydrogen executes; effort not adjustable; vendor-only evidence [V]).
 
 ## Harness matrix
 
-| Harness · id | Context in harness | $ in / out per MTok | AA II @effort ($/task) | CAI | Vision · CU |
+| Harness · id | Context in harness | $ in / out per MTok | AA II v5 @effort ($/task) | CAI v2.1 | Vision · CU |
 |---|---|---|---|---|---|
-| claude · `claude-opus-5-5` (alias `opus`) | 1M | 4 / 20 | 58 max ($5.98) · 54 high ($1.82) · 51 medium | 66 | yes · yes |
-| claude · `claude-sonnet-5-5` (`sonnet`) | 1M | 2 / 10 (cache read 0.10 since 10-07) | 56 max ($5.46) · 47 high ($0.88) | 68 | yes · yes |
-| claude · `claude-fable-5-1` (`fable`) | 1M | 10 / 50 | 53 xhigh = max · 51 high ($3.91) | 62 | yes · yes |
-| claude · `claude-haiku-5-5` (`haiku` on the Anthropic API) | 1M (whole request ×5 above a 100K prompt) | 0.10 / 0.50 (0.50 / 2.50 >100K) | 43 max ($0.21) · 41 xhigh ($0.12) · 38 high ($0.08) | 41 (xhigh) | yes · yes [V] |
-| claude · `claude-haiku-4-5` — legacy; retirement floor 2026-10-15, no deprecation notice as of 10-13 (`haiku` on Bedrock / Google / Foundry / AWS) | 200K | 1 / 5 | 17 ($0.28) | — | yes · yes |
-| codex · `gpt-6-astra` | 272K (872K max) | 10 / 50 | 53 max ($3.26) · 46 low ($0.82) | 62 | yes · yes |
-| codex · `gpt-6.1-sol` | 272K (872K max) | 2 / 10 | 52 max · 50 high ($0.32) | 63 | yes · yes |
-| codex · `gpt-6-luna` | 272K (872K max) | 0.10 / 0.50 | 38 max ($0.07) | 41 | yes · yes |
-| grok · `grok-4.7` (Grok Build CLI 2.x also serves third-party models, e.g. Claude and Gemini, per plan: a Grok vote only with a Grok `-m`; 2.0.6 ignores effort for Grok 4.7 [L]) | 500K | 2 / 6 (4 / 12 ≥200K) | 46 high = xhigh ($2.73) | 56 | yes · no |
-| kimi · `k3` (also via Claude Code / Codex base URL) | 1M (256K on lower plans) | 3 / 15 | 44 max ($2.00) | 52 | yes · no |
-| opencode · `glm-5.3` | 1M | 1.4 / 4.4 | 45 max ($2.01) | 54 | no · no |
-| opencode · `deepseek-v4.1-flash` (vendor API id `deepseek-flash`) | 1M | 0.15–0.30 / 0.60–1.20 | 39 max ($0.27) | — | yes · no |
-| opencode · `mimo-v2.6-pro` | 1M | 0.435 / 0.87 | 46 ($0.13) | — | yes · no |
+| claude · `claude-opus-5-5` (alias `opus`) | 1M | 4 / 20 | 59.1 max ($10.04) · 57.5 xhigh ($6.05) · 51.8 high ($3.46) · 48.3 medium ($2.45) | 58.2 max ($12.61) | yes · yes |
+| claude · `claude-sonnet-5-5` (`sonnet`) | 1M | 2 / 10 (cache read 0.10) | 54.7 max ($10.02) · 49.9 xhigh ($4.09) · 41.5 high ($1.64) · 30.9 medium | 56.3 max ($11.40) | yes · yes |
+| claude · `claude-fable-5-2` (`fable` on Claude Code 2.1.333; replaces `claude-fable-5-1`, $10 / $50, still selectable by id; forced tool use returns 400) | 1M | 8 / 40 | 64.8 max ($26.54) · 62.2 xhigh ($14.83) · 61.9 high ($9.08) · 56.3 medium ($3.80) | 58.5 xhigh ($15.47) · 58.2 high ($7.51) · 55.7 max ($44.22) | yes · yes |
+| claude · `claude-haiku-5-5` (`haiku` on the Anthropic API) | 1M (whole request ×5 above a 100K prompt) | 0.10 / 0.50 (0.50 / 2.50 >100K) | 36.5 max ($0.41) · 34.6 xhigh ($0.25) · 30.0 high ($0.16) · 24.6 medium ($0.09) — ≤100K tier | 29.6 max ($2.25, tiered) | yes · yes [V] |
+| claude · `claude-haiku-4-5` — legacy, still Active with no deprecation notice as of 12-01 (`haiku` on Bedrock / Google / Foundry / AWS) | 200K | 1 / 5 | — (not re-checked) | — | yes · yes |
+| codex · `gpt-6.2-astra` (replaces `gpt-6-astra`, "previous generation") | 272K (872K max; API 1M) | 8 / 40 (2× in, 1.5× out above 272K) | 62.2 max ($4.00) · 61.8 xhigh ($2.52) · 60.3 high ($2.07) · 57.0 medium ($1.62) | 53.5 max · 53.1 xhigh ($3.20) · 52.3 high ($2.37) | yes · yes |
+| codex · `gpt-6.2-sol` (replaces `gpt-6.1-sol`, "previous generation") | 500K [L] (872K max) | 2 / 10 (same >272K rule) | 57.3 max ($1.01) · 55.6 xhigh ($0.65) · 54.8 high ($0.56) · 52.4 medium ($0.41) · 40.6 low ($0.18) | 49.8 xhigh ($0.90) · 48.6 max · 47.5 high · 45.4 medium ($0.57) | yes · yes |
+| codex · `gpt-6.1-terra` — vision / CU only | 500K (872K max) | 1 / 5 (same >272K rule [V]) | 51.4 max ($0.96) · 45.3 xhigh ($0.40) · 42.5 high ($0.26) · 38.1 medium ($0.17) | 48.6 max ($1.53, 105 steps) | yes · yes [V] |
+| codex · `gpt-6-luna` — dominated by Sol low | 272K (872K max) | 0.10 / 0.50 | 27.9 max ($0.15) | 25.9 max ($0.19) | yes · yes |
+| grok · `grok-4.7` (Grok Build CLI 2.x also serves third-party models, e.g. Claude and Gemini, per plan: a Grok vote only with a Grok `-m`; 2.0.6 ignores effort for Grok 4.7 [L]) — not placed | 256K (500K variant) | 2 / 6 (2× above 256K) | 35.4 xhigh ($7.77) · 35.2 high ($6.18) | 41.6 Grok Build ($15.35) | yes · no |
+| kimi · `kimi-code/k3.1-pro` (`kimi-k3.1-pro` via the moonshotai provider; replaces `k3`; also via Claude Code / Codex base URL, or opencode `opencode-go/kimi-k3.1-pro`) | 1M | 2 / 10 | 46.6 ($3.68) | 48.6 Kimi Code CLI ($2.94) | yes · no |
+| opencode · `glm-5.3-flash` (`opencode/glm-5.3-flash --variant max`) | 1M | 0.15 / 0.50 | 27.7 max ($0.58) | 38.5 OpenCode ($0.60) · 38.9 Claude Code · 27.8 Codex | yes · no |
+| opencode · `glm-5.3` — not placed | 1M | 1.4 / 4.4 | 31.6 max ($5.01) | 40.1 OpenCode ($5.41) | no · no |
+| opencode · `deepseek-v4.1-flash` (vendor API id `deepseek-flash`) | 1M | 0.15–0.30 / 0.60–1.20 (off-peak half) | 32.4 max ($0.60) | 36.8 DeepSeek harness ($0.32) | yes · no |
+| opencode · `opencode-go/mimo-v2.6-pro` (no effort variants) — not placed | 1M | 0.435 / 0.87 | 29.9 ($0.26) | — | yes · no |
 | agy · `gemini-4-neon` + `--effort` low–xhigh (Pro/Ultra/Enterprise; opencode `opencode/gemini-4-neon --variant`) | 512K in agy (1M API) | 3 / 15 | v5: 61.5 xhigh ($6.44) · 59.8 high ($3.74) · 54.9 medium | v2.1: 58.6 xhigh ($6.86) | yes · yes [V] |
 | agy · `gemini-4-hydrogen` + `--effort` low–xhigh (every plan; free API tier) | 1M API (agy not stated) | 1.50 / 7.50 | v5: 54.1 xhigh ($3.16) · 51.0 high ($1.87) · 26.9 low | v2.1: 52.3 xhigh ($4.45) | yes · yes [V] |
 | agy · `gemini-4-carbon` + `--effort` low–high (Pro/Ultra/Enterprise; opencode `opencode/gemini-4-carbon`) — not placed | 1M API (agy not stated) | 4 / 20 (2 / 10 until 11-30) | v5: 60.1 high ($7.76) · 58.4 medium ($6.59) | v2.1: 55.5 high ($9.75; price basis unstated) | yes · yes [V] |
 | agy · `gemini-4-argon` + `--effort` medium–high (Enterprise only; opencode `opencode/gemini-4-argon`) — not placed | 1M API | 4 / 20 (2 / 10 until 11-30) | v5: 50.5 high ($7.06) · 47.7 medium ($8.63) | v2.1: 45.5 high ($9.46) | yes · unconfirmed |
 | opencode / agy · `gemini-3.8-flash` — previous generation (agy: Enterprise only) | 1M | 0.75 / 3.75 to 2026-12-31, 1.50 / 7.50 after (Zen route 2× — unconfirmed, metadata shows 1×) | 41 high ($1.24); v5 page 30.7 high ($3.02) | 42 | yes · unconfirmed |
 
-AA II = Artificial Analysis Intelligence Index v4.3.2; CAI = AA Coding Agent Index v1.5 (harness +
-model — the same model moves 15–20 points between harnesses, so compare rows, not models). Cells marked
-`v5` / `v2.1` (Gemini 4, 2026-12-01) are on the re-based II v5.0.2 / CAI v2.1 — Opus 5.5 max reads 59.1 / 58.2
-there — so never compare them with unmarked cells. Gemini 4 Carbon / Argon ($4 / $20 from 12-01) are not placed.
+AA II = Artificial Analysis Intelligence Index v5.0.2; CAI = AA Coding Agent Index v2.1. Every score in this file is
+on those versions (the Gemini rows still carry their `v5` / `v2.1` marks; only the previous-generation Gemini 3.8
+Flash row's bare 41 / 42 predate the re-base). CAI scores harness + model — the same model
+moves up to 11 points between harnesses (GLM-5.3-Flash: Claude Code 38.9, Pi 29.8, Codex 27.8) — so compare rows,
+not models. Gemini 4 Carbon / Argon ($4 / $20 from 12-01) are not placed.
 
 **Gemini 4 tier map** (2026-12-01; agy harness; same-index comparisons only) [B, V]:
 - **Neon** sits at the Fable 5.2 / Opus 5.5 level. CAI v2.1: Neon xhigh 58.6 ($6.86) vs Fable 5.2 high 58.2 ($7.51) and
@@ -113,47 +123,47 @@ there — so never compare them with unmarked cells. Gemini 4 Carbon / Argon ($4
   WebDev 1769 vs 1773 (Sonnet xhigh); Vals 68.8 vs 69.5. It is above Sonnet on II v5 (60.1 vs 54.7). Google's own card puts it against
   Opus 5.5 and Astra. Neon beats it at a lower cost.
 - **Hydrogen** is the class Google pits against Sonnet 5.5 and GPT-6.1 Terra on its card. Independently it sits below
-  Sonnet 5.5 max: CAI 52.3 vs 56.3. Terra has no independent number in this run.
+  Sonnet 5.5 max: CAI 52.3 vs 56.3. Terra (sweep): CAI v2.1 48.6 at max ($1.53), so Hydrogen xhigh (52.3) sits above Terra and below Sonnet max.
 - **Argon** is Google's "efficient" model, one step below Carbon, not Fable-class. CAI 45.5 and II 50.5, 11–13
   points under Fable 5.2. It is close only on Vals knowledge work (67.4 vs 70.1).
 
-Grok's 2M-context model (`grok-4-1-fast`) was retired 2026-05-15. Meta's `muse` CLI (Muse Spark 1.3, AA
-48 at $1.60) is installed-candidate, not yet an engine block. AA's Intelligence Index prices Haiku 5.5
-at the ≤100K tier only; agent loops average 70–106K tokens per step, and its CAI costs sit 2.4–3.5×
-above a ≤100K reconstruction (tier handling undocumented) [B]. After a safety refusal Claude Code may
-hand the turn to an older Opus (Opus 4.8 on AA's Opus / Sonnet 5.5 rows; Opus 5 on 3 of 198 Haiku 5.5
-max Terminal-Bench attempts in AA's CAI) or end with no output; AA labels the Opus, Sonnet and Fable
-rows "with fallback", not Haiku 5.5 — the receipt names the model that served [B].
+Grok's 2M-context model (`grok-4-1-fast`) was retired 2026-05-15. Meta's `muse` CLI is installed-candidate, not yet
+an engine block (Muse Ember is on the watch list). AA's Intelligence Index prices Haiku 5.5 at the ≤100K tier only;
+agent loops average 70–106K tokens per step, so its CAI costs sit well above a ≤100K reconstruction (tier handling
+undocumented) [B]. After a safety refusal Claude Code may hand the turn to an older Opus or end with no output; on
+CAI v2.1, 5–9% of the Fable / Opus / Sonnet Claude Code attempts were served by an older Opus, while Grok Build, Muse, Kimi and OpenCode rows
+were not — the receipt names the model that served [B].
 
 ## Effort
 
-Value lives in low → high (→ xhigh for Haiku and Sonnet 5.5); xhigh/max buy 0–5 points at 1.2–2.7× cost
-per step and minutes of latency (113–692 s to first output at max). Per model: **Opus 5.5** knee high,
-peak max (workers ≤ high, xhigh for long terminal work, max only architect / final gate) · **Sonnet
-5.5** weak at high, use xhigh/max or Opus instead · **Fable 5.1** xhigh = max, low can skip reasoning —
-medium–xhigh · **Haiku 5.5** medium by default, high for instruction-heavy edits, xhigh (its AA knee)
-for offline code batches; max below xhigh in agent loops (CAI 36.5 vs 41.4 at 4.2×); `low` skips checks
-· **Astra** knee medium · **6.1 Sol** medium for implementation (CAI 61.4 at $0.70; high, xhigh and max
-within noise — AA II and VulcanBench put the knee at high), xhigh for audit and bug hunts (Bug Hunt
-rises to max); AA II peaks at max (+0.8 over xhigh for 1.84×) · **Luna** high–max · **Grok 4.7** high =
-xhigh → high · **K3** max · **Gemini 4 Neon** knee high, peak xhigh (+1.7 II for 1.72×; xhigh only for long agent loops) · **Hydrogen**
-knee high, never low or medium in agent/tool loops (TB 4.1 6.6 / 28.3), xhigh no gain on TB · **Carbon** medium (low costs more). `agy models`
-prints effort-suffixed slugs (`gemini-4-neon-high`), but lanes pass the base id + `--effort`; the Gemini API defaults to high, Antigravity docs say medium. Defaults differ by surface — Claude Code runs Opus, Sonnet and Haiku 5.5 at
-medium, Codex runs 6.1 Sol and Astra at low — so pass effort explicitly. Never carry an effort level
-across models.
+Value lives in low → high (→ xhigh for Haiku and Sonnet 5.5); above the knee xhigh/max buy 0–6 points at 1.2–2.7×
+cost per step and minutes of latency, and on CAI v2.1 max **regresses** for Fable 5.2 and GPT-6.2 Sol. Per model:
+**Fable 5.2** knee high (xhigh +0.3 for 1.6×; max regresses, CAI 55.7 vs 58.5 xhigh); medium (II 56.3 at $3.80)
+for cost · **Opus 5.5** xhigh for hard work (medium → xhigh is +9.2 II for 2.5×; low −13.5); workers ≤ high ·
+**Sonnet 5.5** xhigh or max only (high 41.5; medium collapses) · **Haiku 5.5** knee medium–high (II 24.6 / 30.0), xhigh (34.6, $0.25) for offline code batches; `low`
+skips checks · **Astra 6.2** medium, high/xhigh when quality matters (max for bug hunts — Bug Hunt rows are all max, CAI max 53.5 ≥ xhigh 53.1; otherwise max +0.4 for 1.6× and 5.5× the output tokens
+of medium) · **Sol 6.2** medium, xhigh for agent loops; max regresses on CAI (48.6 < 49.8) · **Terra** medium–high
+· **Luna** dominated · **Grok 4.7** high = xhigh → high · **K3.1 Pro** max (`low|high|max`, default max) · **Gemini
+4 Neon** knee high, peak xhigh (+1.7 II for 1.72×; xhigh only for long agent loops) · **Hydrogen** knee high, never
+low or medium in agent/tool loops (TB 4.1 6.6 / 28.3), xhigh no gain on TB · **Carbon** medium (low costs more).
+`agy models` prints effort-suffixed slugs (`gemini-4-neon-high`), but lanes pass the base id + `--effort`; the
+Gemini API defaults to high, Antigravity docs say medium. Defaults differ by surface — Claude Code runs Fable 5.2
+and the 5.5 models at **medium**; the API defaults Fable 5.2 and Sonnet to high; Codex runs the 6.2 models and Terra
+at **low** (Luna medium) — so pass effort explicitly. Never carry an effort level across models.
 
 ## Thin evidence — re-check before trusting
 
-No independent vision number for Haiku 5.5 (MMMU-Pro not run for Haiku or Sonnet 5.5; Sonnet 5.5 has only
-LMArena Vision, 1266), and no independent
-computer-use or >100K-context number for the 5.5 / GPT-6 generation (Haiku 5.5's computer use is
-vendor-run only); METR and OSWorld lack them, Terminal-Bench now covers Opus 5.5, Sonnet 5.5, GPT-6.1 Sol
-and Luna; GPT-6.1 Sol in Codex: 500K default per OpenAI's Codex lead since 10-11 [V via X] vs the local
-catalog's 272K (872K max) [L] — unresolved; Haiku 5.5 practitioner reports are under 7 days old; Cursor became Grok Build
-(announced 2026-11-30 — the-decoder.com, explainx.ai; X @build): its roster is now `grok models` on the 2.x CLI (this account: `grok-4.7` only [L]); Pi is missing here. Gemini 4 (12-01): no independent number for the Orchestrator
-pair, computer use or long context — Google's GraphWalks (Neon 95.2 on its card vs Opus 5.5 66.8 on the Carbon card, vendor-run) contradicts AA
-MLCR (Neon xhigh 0.317 vs Fable 5.2 max 0.439), so the long-context pick stays; CAI measured Gemini only in the
-Antigravity harness, not opencode or Pi; the agy roster is plan-gated (`agy models` per account).
+No independent number for: Composer 2.5 (vendor-only, plan-gated); computer use and vision for GPT-6.2, Terra and
+Fable 5.2; long context beyond AA's MLCR; Codex `ultra`; Opus, Sonnet and Haiku 5.5 on CAI below max. Reddit
+evidence is excerpt-only this sweep (RSS 404s, no scraper). No vendor-page release date for GPT-6.2 (Codex cache: 11-17),
+Composer 2.5 or Grok 4.7. The `gpt-5.6-sol` / `-terra` retirement (2026-12-23) comes only from Codex's local cache, not OpenAI's
+deprecation page. Not run here: Muse Ember and Muse Wonder Full (no Meta login), Kimi CLI (no provider configured —
+use opencode) and Pi (not installed). Cursor became Grok Build (announced 2026-11-30): its roster is `grok models` on
+the 2.x CLI (this account: `grok-4.7` only [L]). Gemini 4 (12-01): no independent number for the Orchestrator pair,
+computer use or long context — Google's GraphWalks (Neon 95.2 on its card vs Opus 5.5 66.8 on the Carbon card,
+vendor-run) contradicts AA MLCR (Neon xhigh 0.317 vs Fable 5.2 max 0.439), so the long-context pick stays; CAI
+measured Gemini only in the Antigravity harness, not opencode or Pi; the agy roster is plan-gated (`agy models` per
+account).
 
 ## Keeping it current
 

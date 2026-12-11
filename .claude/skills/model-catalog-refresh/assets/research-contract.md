@@ -24,7 +24,9 @@ finding too — say which rows you re-checked and found unchanged.
   then Read the PNG and transcribe; cite the screenshot path. Crop with python PIL if needed.
 
 ## Rules
-- Write ONLY your own output file (path in your brief) and screenshots under .orchestrate/raw/shots/.
+- Write ONLY your own output file (path in your brief), screenshots under .orchestrate/raw/shots/, and the short
+  `.orchestrate/task-N-report.md` your card asks for (status, top findings, the lane file's path). The lane file is the
+  deliverable; the report is how the board sees you returned.
   Write a partial file early and update it: a lane with nothing on disk after 20 minutes is treated as
   stuck and stopped, and whatever is on disk is what survives.
   Do not edit anything else in the repo. Do not commit.

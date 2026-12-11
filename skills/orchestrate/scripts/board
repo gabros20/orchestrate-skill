@@ -75,12 +75,13 @@ import time
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.38.0"   # the release; == skills/orchestrate/VERSION == plugin.json == CHANGELOG top == MIGRATIONS top (check-sync)
+VERSION = "1.39.0"   # the release; == skills/orchestrate/VERSION == plugin.json == CHANGELOG top == MIGRATIONS top (check-sync)
 SCHEMA = 2           # the journal's shape; bumps ONLY for a breaking change, with an in-place upgrader (migrate_v1 is one)
 # What a run started on an older release must know. Newest first, one line per release: "none" = additive, nothing to
 # do · "action" = do it, then `board version --ack V --msg ".."` (a check finding, so finish refuses, until acked).
 # Automatic journal rewrites never live here — they run on open (journal_path), like the v1→v2 upgrade.
 MIGRATIONS = (
+    ("1.39.0", "none", "catalog sweep 2026-12-01: Fable 5.2 / GPT-6.2 Astra+Sol / Kimi K3.1 Pro defaults (architect frontier = fable @high), AA II v5 / CAI v2.1; score schema 2 (finish stands = finish commit still in history; unreviewed only on built tasks; per_accepted over done tasks); launch journals reviewer roles; note --msg; learn truncates — running lanes keep their models"),
     ("1.38.0", "none", "agy lanes: brief on stdin, no --cwd, --mode accept-edits, --print-timeout 60m, base model id + --effort (a suffixed slug is refused), agy-log receipt; grok lanes add --no-auto-update (Grok Build 2.x = Grok TUI + Cursor harness; cursor engine is legacy); catalog refresh 2026-12-01 adds Gemini 4 Neon (long-horizon frontier co-pick) and Hydrogen (peer) — CATALOG defaults unchanged"),
     ("1.37.0", "none", "dispatch / review --agent / launch write the agent's card (.orchestrate/prompts/<agent>.md) and print the line that starts its prompt; return and gate read the card's report/findings paths; dispatch infers the role from the agent name; next names the exact review and gate commands — additive, a run in progress just gains cards"),
     ("1.36.0", "none", "board done refuses a task whose required review gate never passed (unset review = dual); a passing gate needs a reviewer on record or --msg (unreviewed); review --agent controller is refused — evaluated at command time, old journals are untouched; resuming a run is a skill trigger"),
@@ -107,22 +108,22 @@ DIMS = ("strategy", "review", "engine", "host", "models", "effort", "isolation",
         "workers", "budget", "confirm", "alias", "goal", "lanes", "posture", "kind", "prep", "tools")
 KINDS = ("build", "research", "fix", "review", "content", "ops", "other")   # task kind, resolved by triage (references/triage.md)
 POSTURES = ("frontier", "balanced", "economy")
-# Default model per role, posture and host — references/shared-model-catalog.md (as of 2026-12-01 for Google rows;
-# the non-Google defaults below were last re-checked 2026-10-13).
+# Default model per role, posture and host — references/shared-model-catalog.md (as of 2026-12-01: Google rows from the
+# Gemini 4 refresh, every other row from the same-day sweep; all on AA II v5.0.2 / CAI v2.1).
 # (cross-harness, Claude-only): the Claude-only pick when the run's engine is claude (native subagents take aliases).
 CATALOG_AS_OF = "2026-12-01"
 CATALOG = {
     "orchestrator": {"frontier": ("claude opus-5-5 @xhigh", "opus @xhigh"), "balanced": ("claude opus-5-5 @high", "opus @high"),
-                     "economy": ("codex gpt-6.1-sol @high", "opus @medium")},
-    "architect": {"frontier": ("claude opus-5-5 @max (+ codex gpt-6-astra @xhigh)", "opus @max"),
-                  "balanced": ("claude opus-5-5 @xhigh", "opus @xhigh"), "economy": ("codex gpt-6.1-sol @xhigh", "opus @high")},
-    "worker": {"frontier": ("claude opus-5-5 @high", "opus @high"), "balanced": ("codex gpt-6.1-sol @medium", "opus @medium"),
-               "economy": ("codex gpt-6-luna @max", "opus @low")},
-    "reviewer": {"frontier": ("claude fable-5-1 @high | codex gpt-6-astra @high", "fable @high"),
-                 "balanced": ("other lineage @high (codex gpt-6.1-sol | claude opus-5-5)", "opus @high"),
+                     "economy": ("codex gpt-6.2-sol @high", "opus @medium")},
+    "architect": {"frontier": ("claude fable-5-2 @high (+ codex gpt-6.2-astra @xhigh)", "fable @high"),
+                  "balanced": ("codex gpt-6.2-astra @high", "opus @xhigh"), "economy": ("codex gpt-6.2-sol @xhigh", "opus @high")},
+    "worker": {"frontier": ("claude opus-5-5 @high", "opus @high"), "balanced": ("codex gpt-6.2-sol @medium", "opus @medium"),
+               "economy": ("codex gpt-6.2-sol @low", "opus @low")},
+    "reviewer": {"frontier": ("claude fable-5-2 @high | codex gpt-6.2-astra @xhigh", "fable @high"),
+                 "balanced": ("other lineage @high (codex gpt-6.2-sol | claude opus-5-5)", "opus @high"),
                  "economy": ("other lineage @medium", "opus @medium")},
-    "peer": {"frontier": ("codex gpt-6-astra @high", "fable @high"), "balanced": ("codex gpt-6.1-sol @high", "fable @high"),
-             "economy": ("kimi k3 @max", "opus @high")},
+    "peer": {"frontier": ("codex gpt-6.2-astra @high", "fable @high"), "balanced": ("codex gpt-6.2-sol @high", "fable @high"),
+             "economy": ("kimi kimi-code/k3.1-pro @max", "opus @high")},
 }
 CATALOG["reasoner"] = CATALOG["architect"]
 CATALOG["advisor"] = {k: CATALOG["architect"]["frontier"] for k in POSTURES}   # rare consults: always the strongest
@@ -185,9 +186,9 @@ RESUME_CMD = {
 # (read from the log after exit). `receipt`: how usage is captured after exit. Approval and sandbox flags
 # are deliberately absent — pass them with --extra, knowingly (grok --always-approve, codex --approve-for-me…).
 GROK_EFFORT = ("low", "medium", "high", "xhigh")   # grok CLI 1.0.40: any other value is an error before the model runs (2.0.6: Grok 4.7 ignores effort with a warning; third-party models unverified)
-CODEX_EFFORT = ("low", "medium", "high", "xhigh", "max")
+CODEX_EFFORT = ("low", "medium", "high", "xhigh", "max")   # codex 0.172 catalog (6.2 / Terra default low); "ultra" = automatic delegation — never on a lane
 AGY_EFFORT = ("low", "medium", "high", "xhigh", "max")   # agy 1.5.21; per model a subset (Carbon stops at high) — agy refuses the rest
-CLAUDE_EFFORT = ("low", "medium", "high", "xhigh", "max")   # Claude Code 2.1.284; "ultracode" = xhigh + its own workflow fan-out   # codex 0.155 catalog; "ultra" = automatic delegation — never on a lane
+CLAUDE_EFFORT = ("low", "medium", "high", "xhigh", "max")   # Claude Code 2.1.333 (default medium for Fable 5.2 and the 5.5 models); "ultracode" = xhigh + its own workflow fan-out
 ENGINES = {
     # grok 2.x (Grok Build CLI, Cursor harness) keeps these flags; --no-auto-update: no self-update mid-lane (1.0.97 + 2.0.6 accept it)
     "grok": {"argv": ["grok", "--no-auto-update", "--cwd", "{repo}", "-m", "{model}", "--reasoning-effort", "{effort}", "-s", "{session}",
@@ -1199,6 +1200,7 @@ def load(ws: Path, journal_only: bool = False) -> State:
     # 2. journal (newest fact wins; ledger stays final)
     st.events, st.problems = read_events(ws)
     run = st.run
+    reviewer_of: dict[tuple[str, str], str] = {}   # (task, agent) a review event named → that reviewer's role
     for ev in st.events:
         seq = int(ev.get("seq", 0))
         run.last_seq, run.last_hash = seq, str(ev.get("hash", ""))
@@ -1294,6 +1296,11 @@ def load(ws: Path, journal_only: bool = False) -> State:
         if kind == "todo":
             t.candidates.append((ts, seq, "todo", clean(ev.get("msg", "queued"))))
         elif kind == "dispatch":
+            if not ev.get("role"):   # a role-less dispatch (old `launch`): the reviewer a review event named, else the name's prefix
+                ag = str(ev.get("agent", ""))
+                role_ = reviewer_of.get((str(tid), ag)) or role_of_agent(ag)
+                if role_:
+                    ev = dict(ev, role=role_)
             if role_tier(str(ev.get("role") or "implementer")) == "worker":
                 t.attempt += 1  # a new implementer attempt starts a fresh review cycle
             t.candidates.append((ts, seq, "in_progress", clean(ev.get("msg", ""))))
@@ -1335,6 +1342,7 @@ def load(ws: Path, journal_only: bool = False) -> State:
             rnd = ev.get("round")
             t.gate_entries.append((ts, t.attempt, str(ev.get("kind", "review")), f".. r{rnd}" if rnd else ".."))
             if ev.get("agent"):
+                reviewer_of[(str(tid), str(ev.get("agent")))] = str(ev.get("role") or f"{ev.get('kind', 'review')} reviewer")
                 t.agent, t.model, t.engine = ev.get("agent", ""), ev.get("model", ""), ev.get("engine", "")
                 t.since = ts
                 rev = dict(ev, role=ev.get("role") or f"{ev.get('kind', 'review')} reviewer")
@@ -2647,7 +2655,7 @@ def render_plan(st: State, why: str = "", wrap: int = 100, full: bool = False, r
             agents += 1
     for role in extra_roles:  # roles the strategy shape does not know (e.g. researcher subagents)
         lines.append(f"├─ {role} · {models[role]}{at(role)} · nested/delegated — counted by the lane, not this tree")
-    final = models.get("reasoner") or models.get("orchestrator") or default_model("architect", "frontier", engine)   # the one gate worth max
+    final = models.get("reasoner") or models.get("orchestrator") or default_model("architect", "frontier", engine)   # the strongest pick (CATALOG architect · frontier)
     if n == 0 and strategy != "loop":
         pass
     elif research:
@@ -2878,6 +2886,23 @@ def finish_invalid(st: State) -> str:
     if open_ and run.finish == "pass":
         return f"{len(open_)} task(s) still open: {', '.join(open_[:6])}" + (" …" if len(open_) > 6 else "")
     return ""
+
+
+def finish_stands(st: State) -> bool:
+    """The field outcome: a finish stands while its commit is still in history (later commits are normal), no work came
+    after it, the goal is the same, and a pass left no task open. `finish_invalid` keeps HEAD equality for resume."""
+    run = st.run
+    if not run.finish:
+        return False
+    if any(int(e.get("seq", 0)) > run.finish_seq and e.get("ev") in TASK_EVENTS - {"note", "title", "todo"} for e in st.events):
+        return False
+    head = git("rev-parse", "HEAD")
+    if run.finish_head and head and head != run.finish_head and subprocess.run(
+            ["git", "merge-base", "--is-ancestor", run.finish_head, "HEAD"], capture_output=True, cwd=GIT_CWD).returncode != 0:
+        return False
+    if run.finish_goal and sha(str(run.dims.get("goal", ""))) != run.finish_goal:
+        return False
+    return not (run.finish == "pass" and any(t.state != "done" for t in st.ordered()))
 
 
 # --- processes a run leaves behind -----------------------------------------------------------------
@@ -3725,6 +3750,8 @@ def compute_score(st: State) -> dict:
     run, tasks = st.run, list(st.tasks.values())
     done = [t for t in tasks if t.state == "done"]
     workers = [s for s in st.stints if role_tier(s.role) == "worker"]
+    built = {s.task for s in workers}
+    done_ids = {t.id for t in done}
     first_run = next((e for e in st.events if e.get("ev") == "run"), {})
     fin = next((e for e in reversed(st.events) if e.get("ev") == "finish"), {})
     last_ts = max((parse_ts(e.get("ts")) for e in st.events), default=0.0)
@@ -3740,14 +3767,14 @@ def compute_score(st: State) -> dict:
     tok = sum(s.tokens for s in st.stints) or run.tokens
     cost = sum(s.cost for s in st.stints)
     return {
-        "schema": 1, "skill": VERSION, "started_on": str(first_run.get("v", "")), "run": run.id,
+        "schema": 2, "skill": VERSION, "started_on": str(first_run.get("v", "")), "run": run.id,
         "strategy": str(run.dims.get("strategy", "")), "review": str(run.dims.get("review", "")),
         "engine": str(run.dims.get("engine", "")), "host": str(run.dims.get("host", "")), "models": run.models,
-        "outcome": {"finish": run.finish, "forced": bool(fin.get("forced")), "stands": bool(run.finish) and not finish_invalid(st),
+        "outcome": {"finish": run.finish, "forced": bool(fin.get("forced")), "stands": finish_stands(st),
                     "tasks": len(tasks), "done": len(done), "blocked": sum(1 for t in tasks if t.state == "blocked"),
                     "open": sum(1 for t in tasks if t.state != "done")},
         "cost": {"dispatches": len(st.stints), "worker_attempts": len(workers),
-                 "per_accepted": round(len(workers) / len(done), 2) if done else None,
+                 "per_accepted": round(sum(1 for s in workers if s.task in done_ids) / len(done), 2) if done else None,   # attempts on open tasks are not yet a price
                  "tokens": tok, "usd": round(cost, 2) if cost else None,
                  "wall_min": round((((run.finish_ts or last_ts) - run.kickoff) / 60), 1) if run.kickoff and last_ts else None},
         "calibration": calibration(st),
@@ -3757,7 +3784,8 @@ def compute_score(st: State) -> dict:
                     "report_mismatch": sum(1 for s in st.stints if s.reported and s.reported != s.status),
                     "drift": len(run.drift)},
         "discipline": {"plan": run.plan or "none", "check_findings": len(check(st)), "review_lowered": len(review_lowered(st)),
-                       "unreviewed_passes": sum(1 for e in st.events if e.get("ev") == "gate" and e.get("unreviewed")),
+                       "unreviewed_passes": sum(1 for e in st.events if e.get("ev") == "gate" and e.get("unreviewed") and str(e.get("task")) in built),
+                       "closed_unbuilt": sum(1 for t in done if t.id not in built),   # done with no worker stint: closed, never built
                        "nudges": sum(s.nudges for s in st.stints),
                        "escalations": sum(1 for s in st.stints if s.escalated_to)},
         "communication": {"mail": len(st.mail), "asks": len(asks), "unanswered": sum(1 for m in asks if m.seq not in answered),
@@ -3783,7 +3811,7 @@ def render_score(sc: dict) -> str:
         f"quality      first pass {q['first_pass']} · gate fails {q['gate_fails']} · most rounds {q['gate_rounds_max']} · checks {q['checks']} ok · "
         f"report≠return {q['report_mismatch']} · drift {q['drift']}",
         f"discipline   plan {d['plan']} · check findings {d['check_findings']} · review lowered {d['review_lowered']} · "
-        f"unreviewed passes {d['unreviewed_passes']} · nudges {d['nudges']} · "
+        f"unreviewed passes {d['unreviewed_passes']} · closed unbuilt {d.get('closed_unbuilt', 0)} · nudges {d['nudges']} · "
         f"escalations {d['escalations']}",
         f"comms        mail {m['mail']} · asks {m['asks']} ({m['unanswered']} unanswered) · learnings {m['learnings']}",
         "friction     " + (" · ".join(f"{k} {v}" for k, v in sc["friction"].items() if k != "n") or "none") +
@@ -4670,8 +4698,9 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("dispatch", "return", "review", "gate", "done", "blocked", "note", "nudge", "escalate"):
         p = sub.add_parser(name)
         p.add_argument("task")
-        if name == "note":
-            p.add_argument("msg")
+        if name == "note":   # positional or --msg: every other transition verb takes --msg (E-2026-12-01-d)
+            p.add_argument("msg", nargs="?")
+            p.add_argument("--msg", dest="msg_flag")
         else:
             p.add_argument("--msg")
         p.add_argument("--agent", default=me if name == "note" else None)
@@ -4850,6 +4879,10 @@ def _main(argv: list[str]) -> int:
         st0 = load(ws)
         agent = check_agent(clean(args.agent), st0, str(args.task), args.role or "") if args.agent else agent_name(st0, str(args.task), args.role or "")
         after = [x.strip() for x in (args.after or "").split(",") if x.strip()]
+        if not args.role:   # journal the resolved role: the reviewer `review --agent` named, else the name's prefix (E-2026-12-01-a)
+            args.role = next((str(e.get("role") or f"{e.get('kind', 'review')} reviewer") for e in reversed(st0.events)
+                              if e.get("ev") == "review" and str(e.get("task")) == str(args.task) and e.get("agent") == agent),
+                             "") or role_of_agent(agent) or None
         card = expects = None
         if "## Communication contract" not in spec.read_text(encoding="utf-8", errors="replace"):
             # a lane sees nothing of the session: its prompt is the card (the role's contract) followed by the spec
@@ -5258,6 +5291,9 @@ def _main(argv: list[str]) -> int:
             sys.exit("board: blocked needs --msg (owner + next action, or it's abandoned, not blocked)")
         append_event(ws, task=args.task, ev="blocked", msg=args.msg, agent=args.agent)
     elif cmd == "note":
+        args.msg = args.msg or args.msg_flag
+        if not args.msg:
+            sys.exit("board: note needs a message — board note N \"…\" (or --msg \"…\")")
         observe(ws, f"board note {args.task} {shlex.quote(args.msg)}" + (f" --agent {args.agent}" if args.agent else ""),
                 actor=args.agent or "worker", task=args.task, ev="note", msg=args.msg, agent=args.agent)
         deliver(ws, clean(args.agent or ""))
@@ -5315,8 +5351,10 @@ def _main(argv: list[str]) -> int:
             sys.exit("board: learn needs one line — board learn N \"what the next worker would re-pay\" --agent <you>")
         if not agent:
             sys.exit("board: learn needs --agent <you> (set automatically as BOARD_AGENT inside a launched lane)")
-        if len(msg) > LEARN_LEN:
-            sys.exit(f"board: a learning is one line (≤{LEARN_LEN} chars) — depth goes in your report")
+        if len(msg) > LEARN_LEN:   # keep the line, not a refusal: the retry carried the same content (E-2026-12-01-d)
+            full = len(msg)
+            msg = msg[:LEARN_LEN].rsplit(" ", 1)[0] if " " in msg[:LEARN_LEN] else msg[:LEARN_LEN]
+            print(f"board: kept {len(msg)} of {full} chars — a learning is one line; depth goes in your report", file=sys.stderr)
         s = st.open_stint(agent, "") if agent != "controller" else None
         if agent != "controller" and not s:
             sys.exit(f"board: {agent} has no open stint — a returned agent's learnings belong in its report")
@@ -5876,7 +5914,8 @@ def selftest() -> int:
         run("learn", "4", "x", "--agent", "nobody-9", expect_fail=True)                      # no open stint
         run("learn", "3", "x", "--agent", "impl-3-dep", expect_fail=True)                    # returned → the report
         run("dispatch", "4", "--agent", "impl-4-l", "--model", "sonnet")
-        run("learn", "4", "y" * (LEARN_LEN + 1), "--agent", "impl-4-l", expect_fail=True)     # one line
+        run("learn", "4", "word " * 80, "--agent", "controller")     # one line: kept, truncated at a word — never refused
+        assert max(len(x.msg) for x in load(ws).learned) <= LEARN_LEN, "an over-long learning is truncated, not stored whole"
         run("learn", "4", "  ", "--agent", "impl-4-l", expect_fail=True)
         run("learn", "4", "x", expect_fail=True)                                              # no agent, no BOARD_AGENT
         run("dispatch", "3", "--agent", "impl-3-l", "--model", "sonnet")
@@ -6209,6 +6248,22 @@ def selftest() -> int:
         assert cal["returns"] == {"n": 3, "brier": 0.324, "bias": 0.15}, cal   # 0.9 → a failed gate · 0.6, 0.95 → accepted
         assert cal["verdicts"] == {"n": 1, "brier": 0.04, "bias": -0.2}, cal   # a fail verdict is not scored; an unstated one is left out
         assert sc["outcome"]["done"] == 2 and sc["cost"]["per_accepted"] == 1.5 and sc["quality"]["first_pass"] == "1/2" and sc["friction"]["refusal"] == 6 and sc["discipline"]["unreviewed_passes"] == 1, sc
+        # E-2026-12-01-b: a finish stands while its commit stays in history — a later commit is normal, not a failure
+        assert sc["outcome"]["stands"] and sc["discipline"]["closed_unbuilt"] == 0 and sc["schema"] == 2, sc
+        fin_head = load(wsf).run.finish_head
+        if fin_head:
+            subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "after finish"], cwd=GIT_CWD, capture_output=True)
+            st_ = load(wsf)
+            assert "HEAD moved" in finish_invalid(st_) and finish_stands(st_), "a commit on top keeps the finish standing in the field score"
+        # E-2026-12-01-a: a role-less dispatch of the agent a review event named is that reviewer, never a new worker attempt
+        before = json.loads(run("score", "--json"))["cost"]["worker_attempts"]
+        append_event(wsf, task="2", ev="review", kind="quality", agent="rv-2", model="sonnet")
+        append_event(wsf, task="2", ev="dispatch", agent="rv-2", model="sonnet")   # what `launch` journaled before 1.39.0
+        st_ = load(wsf)
+        assert json.loads(run("score", "--json"))["cost"]["worker_attempts"] == before and st_.tasks["2"].attempt == 1, st_.tasks["2"].attempt
+        # E-2026-12-01-d: note takes --msg like every other transition verb
+        run("note", "2", "--msg", "noted with the flag")
+        assert any(e.get("ev") == "note" and e.get("msg") == "noted with the flag" for e in load(wsf).events)
         txt = run("score")
         assert txt.startswith("# SCORE") and "brier 0.324" in txt and len(txt.splitlines()) <= 10, txt
         ro = run("retro")
@@ -6329,10 +6384,11 @@ def selftest() -> int:
         run("decide", "D-2", "keep the queue table; drop live sync", "--why", "the user chose nightly sync", "--owner", "user")
         assert not any("architect passes" in f for f in check(load(wsd))), "a user decision after the cap clears it"
         # --- model catalog: posture picks per role and host; the flight plan shows them; init/return path fixes ---------
-        assert default_model("architect", "balanced", "claude") == "opus @xhigh" and default_model("architect", "frontier", "claude") == "opus @max"
-        assert "gpt-6.1-sol" in default_model("worker", "balanced", "codex") and "gpt-6-luna" in default_model("worker", "economy", "mixed")
+        assert default_model("architect", "balanced", "claude") == "opus @xhigh" and default_model("architect", "frontier", "claude") == "fable @high"
+        assert "gpt-6.2-sol @medium" in default_model("worker", "balanced", "codex") and "gpt-6.2-sol @low" in default_model("worker", "economy", "mixed")
+        assert "gpt-6.2-astra @high" in default_model("architect", "balanced", "codex") and "kimi-code/k3.1-pro" in default_model("peer", "economy", "codex")
         assert default_model("reasoner", "economy", "claude") == default_model("architect", "economy", "claude") and default_model("nobody", "balanced", "claude") == "session model"
-        assert default_model("advisor", "economy", "claude") == "opus @max", "rare consults always take the strongest"
+        assert default_model("advisor", "economy", "claude") == "fable @high", "rare consults always take the strongest"
         run("set", "posture=lavish", expect_fail=True)
         run("set", "posture=economy")
         pl = run("plan")

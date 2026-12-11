@@ -29,6 +29,7 @@ additive, `action` when a run started on an older release must do something (it 
 finding until `board version --ack`). Release with `scripts/release <version>` (`--dry-run` first): it refuses
 unless the tree is clean on a feature branch, `scripts/check-sync` passes, `CHANGELOG.md` has the
 `## [<version>]` entry and `.codex-plugin/plugin.json` matches, and the tag does not exist — then
-pushes, opens and merges the PR, tags `v<version>`, creates the GitHub Release from the changelog
+pushes, opens the PR, waits for its CI checks to pass (a failing or missing check stops it, nothing merged),
+merges it, tags `v<version>`, creates the GitHub Release from the changelog
 section and reinstalls every local copy (`./install.sh all`). It stops at the first failing step;
 never release by hand-chaining those commands. Runtime `SKILL.md` contains no version metadata.

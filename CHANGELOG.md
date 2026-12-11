@@ -11,6 +11,14 @@ The release procedure synchronizes `.codex-plugin/plugin.json`, `skills/orchestr
 board's `VERSION` and `MIGRATIONS` line, this changelog, git tag `v<version>`, and the matching GitHub
 Release (`scripts/bump`, then `scripts/release`). Runtime `SKILL.md` contains no version metadata.
 
+## [Unreleased]
+
+### Changed
+
+- `scripts/release` waits for the PR's CI checks before merging: it waits up to 2 min for the `check-sync`
+  check to register (Vercel's can come first), watches them to the end, and stops on a failure or on no checks, with nothing merged or
+  tagged. 1.39.0 reached main with a red check because the chain merged without waiting.
+
 ## [1.40.0] — 2026-12-11
 
 ### Added
